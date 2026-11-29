@@ -99,6 +99,38 @@ from lute.ai.routes import bp as ai_bp
 from lute.whisper.routes import bp as whisper_bp
 
 
+# Settings keys only the server reads.  They are left out of the JSON
+# blob injected into every template: the AI caches live in the settings
+# table solely as a one-time migration source (see
+# lute/ai/service.ensure_results_migration -- results are served from
+# the airesults table), and the DataTables UI state is fetched on demand
+# from /settings/datatables_state/load/<key>.  Both used to be inlined
+# into the <head> of every page, which made the 160 KB homepage carry
+# 101 KB of JSON the browser never looked at.
+_SERVER_ONLY_SETTING_PREFIXES = (
+    "ai_sentence_cache_",
+    "ai_grammar_cache_",
+    "dt_state_",
+)
+
+
+def _js_settings_json(settings):
+    """
+    Serialize the settings that the browser actually reads.
+
+    ``ensure_ascii=False`` keeps CJK values as UTF-8 rather than
+    \\uXXXX escapes, which halves the payload (the page is served as
+    UTF-8).  The result goes inside a <script> block, so ``</`` is
+    escaped to stop a value from closing the tag early.
+    """
+    visible = {
+        key: value
+        for key, value in settings.items()
+        if not key.startswith(_SERVER_ONLY_SETTING_PREFIXES)
+    }
+    return json.dumps(visible, ensure_ascii=False).replace("</", "<\\/")
+
+
 def _setup_app_dir(dirname, readme_content):
     "Create one app directory."
     if not os.path.exists(dirname):
@@ -247,8 +279,8 @@ def _add_base_routes(app, app_config):
             "backup_directory": bs.backup_dir,
             "backup_last_display_date": bs.last_backup_display_date,
             "backup_time_since": bs.time_since_last_backup,
-            "user_settings": json.dumps(current_settings()),
-            "user_hotkeys": json.dumps(current_hotkeys()),
+            "user_settings": _js_settings_json(current_settings()),
+            "user_hotkeys": json.dumps(current_hotkeys(), ensure_ascii=False),
             "current_theme": us_repo.get_value("current_theme"),
             "theme_css_hash": _css_hash(_theme_css),
             # The cached settings bucket already holds custom_styles, so
