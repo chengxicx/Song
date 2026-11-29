@@ -103,15 +103,24 @@ from lute.whisper.routes import bp as whisper_bp
 # blob injected into every template: the AI caches live in the settings
 # table solely as a one-time migration source (see
 # lute/ai/service.ensure_results_migration -- results are served from
-# the airesults table), and the DataTables UI state is fetched on demand
-# from /settings/datatables_state/load/<key>.  Both used to be inlined
-# into the <head> of every page, which made the 160 KB homepage carry
-# 101 KB of JSON the browser never looked at.
+# the airesults table), the DataTables UI state is fetched on demand
+# from /settings/datatables_state/load/<key>, and the per-provider
+# ai_api_* credentials only feed the one-time migration into
+# ai_providers.  All of them used to be inlined into the <head> of
+# every page, which made the 160 KB homepage carry 101 KB of JSON the
+# browser never looked at.
 _SERVER_ONLY_SETTING_PREFIXES = (
     "ai_sentence_cache_",
     "ai_grammar_cache_",
+    "ai_api_",
     "dt_state_",
 )
+
+# Exact keys the browser does not read either.  The settings page renders
+# the provider list into a server-side hidden field
+# (lute/settings/routes.py), so the blob was shipping the encrypted
+# api_key of every provider to every page for nothing.
+_SERVER_ONLY_SETTING_KEYS = ("ai_providers",)
 
 
 def _js_settings_json(settings):
@@ -126,7 +135,8 @@ def _js_settings_json(settings):
     visible = {
         key: value
         for key, value in settings.items()
-        if not key.startswith(_SERVER_ONLY_SETTING_PREFIXES)
+        if key not in _SERVER_ONLY_SETTING_KEYS
+        and not key.startswith(_SERVER_ONLY_SETTING_PREFIXES)
     }
     return json.dumps(visible, ensure_ascii=False).replace("</", "<\\/")
 
