@@ -38,6 +38,8 @@ from lute.stats.service import get_french_data as _get_french_data
 from lute.stats.service import get_french_words as _get_french_words
 from lute.stats.service import get_arabic_data as _get_arabic_data
 from lute.stats.service import get_arabic_words as _get_arabic_words
+from lute.stats.service import get_italian_data as _get_italian_data
+from lute.stats.service import get_italian_words as _get_italian_words
 from lute.stats.service import get_hsk2_data as _get_hsk2_data
 from lute.stats.service import get_hsk2_words as _get_hsk2_words
 from lute.stats.service import get_hsk3_data as _get_hsk3_data
@@ -480,6 +482,31 @@ def arabic_export():
     from lute.stats.arabic_data import LEVELS
 
     return _level_export_response(_get_arabic_words, LEVELS, "Arabic")
+
+
+@bp.route("/italian_data")
+def italian_data():
+    "Ajax call for the Italian CEFR progress report for an Italian language."
+    lang_id = _request_lang_id()
+    if lang_id is None:
+        return jsonify({"error": "lang_id required"}), 400
+    return jsonify(_get_italian_data(db.session, lang_id))
+
+
+@bp.route("/italian_words")
+def italian_words():
+    "Paged word list for one Italian CEFR level and filter."
+    from lute.stats.italian_data import LEVELS
+
+    return _level_words_response(_get_italian_words, LEVELS)
+
+
+@bp.route("/italian_export")
+def italian_export():
+    "CSV export of Italian words for a level+filter, or all levels."
+    from lute.stats.italian_data import LEVELS
+
+    return _level_export_response(_get_italian_words, LEVELS, "Italian")
 
 
 @bp.route("/hsk2_data")

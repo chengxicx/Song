@@ -1,5 +1,185 @@
 [
   {
+    "word": "а",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "август",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "автобус",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "автомобиль",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "автор",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "адрес",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "адресат",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "азбука",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "азиатский",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "азия",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "актер",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "актриса",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "аллергия",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "алфавит",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "америка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "американец",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "американский",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "английский",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "англичанин",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "анкета",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "апельсин",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "апрель",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "аптека",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "араб",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "арабский",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "артист",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "африка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "африканский",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "аэропорт",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "бабушка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "балет",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "банан",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "банк",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "банкомат",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "баскетбол",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "бассейн",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "бегать",
     "reading": "",
     "meanings": [
@@ -7,11 +187,76 @@
     ]
   },
   {
+    "word": "бедный",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "бежать",
     "reading": "",
     "meanings": [
       "run"
     ]
+  },
+  {
+    "word": "без",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "беларусь",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "белоруссия",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "белорусский",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "белый",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "библиотека",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "билет",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "близкий",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "близко",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "блюдо",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "богатый",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "бок",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "болеть",
@@ -22,12 +267,57 @@
     ]
   },
   {
+    "word": "боль",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "больница",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "больно",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "больной",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "больше",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "большой",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "ботинок",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "брат",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "брать",
     "reading": "",
     "meanings": [
       "take",
       "shoulder"
     ]
+  },
+  {
+    "word": "британский",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "бриться",
@@ -38,6 +328,41 @@
     ]
   },
   {
+    "word": "брюки",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "буква",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "бумага",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "бутерброд",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "бутылка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "быстро",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "быстрый",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "быть",
     "reading": "",
     "meanings": [
@@ -46,11 +371,126 @@
     ]
   },
   {
+    "word": "в",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "важно",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "важный",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "ванна",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "ванная",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "ваш",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "вдова",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "вдовец",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "вежливо",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "вежливый",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "велосипед",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "верно",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "верх",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "весна",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "вечер",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "вещь",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "взрослый",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "видео",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "видеть",
     "reading": "",
     "meanings": [
       "see"
     ]
+  },
+  {
+    "word": "виза",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "вилка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "вино",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "виноград",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "виски",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "включать",
@@ -69,12 +509,72 @@
     ]
   },
   {
+    "word": "вкусный",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "внимание",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "внук",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "внучка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "вода",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "водитель",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "водка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "возраст",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "войти",
     "reading": "",
     "meanings": [
       "enter",
       "go in(to)"
     ]
+  },
+  {
+    "word": "волейбол",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "волос",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "вопрос",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "вопросительный",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "воровать",
@@ -86,12 +586,92 @@
     ]
   },
   {
+    "word": "восемнадцать",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "восемь",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "восемьдесят",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "восемьсот",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "восклицательный",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "воскресенье",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "восток",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "вот",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "врач",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "время",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "все",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "вторник",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "вход",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "входить",
     "reading": "",
     "meanings": [
       "enter",
       "go in(to)"
     ]
+  },
+  {
+    "word": "вчера",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "въезд",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "вы",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "выбирать",
@@ -110,12 +690,22 @@
     ]
   },
   {
+    "word": "выезд",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "выйти",
     "reading": "",
     "meanings": [
       "go out",
       "come out"
     ]
+  },
+  {
+    "word": "выключатель",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "выключать",
@@ -142,6 +732,11 @@
     ]
   },
   {
+    "word": "высокий",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "выучивать",
     "reading": "",
     "meanings": [
@@ -163,12 +758,47 @@
     ]
   },
   {
+    "word": "выход",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "выходить",
     "reading": "",
     "meanings": [
       "go out",
       "come out"
     ]
+  },
+  {
+    "word": "где",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "гель",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "германия",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "глагол",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "глаз",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "гласный",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "говорить",
@@ -179,12 +809,107 @@
     ]
   },
   {
+    "word": "год",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "голландский",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "голова",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "головной",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "голодный",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "голубой",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "город",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "горячий",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "господин",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "госпожа",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "гость",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "готовить",
     "reading": "",
     "meanings": [
       "prepare",
       "cook"
     ]
+  },
+  {
+    "word": "гражданин",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "гражданка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "грамм",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "грек",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "громкий",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "громко",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "группа",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "груша",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "гулять",
@@ -195,11 +920,21 @@
     ]
   },
   {
+    "word": "да",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "давать",
     "reading": "",
     "meanings": [
       "give"
     ]
+  },
+  {
+    "word": "далеко",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "дарить",
@@ -210,11 +945,81 @@
     ]
   },
   {
+    "word": "дата",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "дать",
     "reading": "",
     "meanings": [
       "give"
     ]
+  },
+  {
+    "word": "два",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "двадцать",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "двенадцать",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "дверь",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "двести",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "девочка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "девушка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "девяносто",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "девятнадцать",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "девять",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "девятьсот",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "дедушка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "декабрь",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "делать",
@@ -224,11 +1029,196 @@
     ]
   },
   {
+    "word": "день",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "деньги",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "десять",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "дети",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "дешево",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "дешевый",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "джинсы",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "диалог",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "диван",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "длина",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "длинный",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "для",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "дождь",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "доктор",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "документ",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "долго",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "должен",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "доллар",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "дом",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "дома",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "дорого",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "дорогой",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "доска",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "дочь",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "друг",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "другой",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "дружба",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "думать",
     "reading": "",
     "meanings": [
       "think (about, of)"
     ]
+  },
+  {
+    "word": "душ",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "дядя",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "евро",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "европа",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "европеец",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "европейский",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "его",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "еда",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "ее",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "ей",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "есть",
@@ -245,12 +1235,52 @@
     ]
   },
   {
+    "word": "жарко",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "ждать",
     "reading": "",
     "meanings": [
       "wait (for)",
       "expect"
     ]
+  },
+  {
+    "word": "желтый",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "жена",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "женатый",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "женский",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "женщина",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "живот",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "жизнь",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "жить",
@@ -275,6 +1305,16 @@
     ]
   },
   {
+    "word": "завтра",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "завтрак",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "завтракать",
     "reading": "",
     "meanings": [
@@ -289,6 +1329,11 @@
       "set",
       "assign"
     ]
+  },
+  {
+    "word": "задание",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "задать",
@@ -307,12 +1352,22 @@
     ]
   },
   {
+    "word": "закрыто",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "закрыть",
     "reading": "",
     "meanings": [
       "shut",
       "close"
     ]
+  },
+  {
+    "word": "замужем",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "заниматься",
@@ -323,12 +1378,22 @@
     ]
   },
   {
+    "word": "занятие",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "заняться",
     "reading": "",
     "meanings": [
       "occupy / busy oneself",
       "be occupied"
     ]
+  },
+  {
+    "word": "запад",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "заплатить",
@@ -383,6 +1448,11 @@
     ]
   },
   {
+    "word": "запятая",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "заснуть",
     "reading": "",
     "meanings": [
@@ -405,6 +1475,16 @@
     ]
   },
   {
+    "word": "звук",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "здесь",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "здороваться",
     "reading": "",
     "meanings": [
@@ -413,11 +1493,31 @@
     ]
   },
   {
+    "word": "здоровый",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "здравствовать",
     "reading": "",
     "meanings": [
       "be in good health"
     ]
+  },
+  {
+    "word": "зеленый",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "зима",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "знак",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "знать",
@@ -436,6 +1536,26 @@
     ]
   },
   {
+    "word": "зуб",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "зубной",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "и",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "игра",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "играть",
     "reading": "",
     "meanings": [
@@ -452,12 +1572,37 @@
     ]
   },
   {
+    "word": "из",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "извините",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "извинить",
     "reading": "",
     "meanings": [
       "excuse",
       "pardon"
     ]
+  },
+  {
+    "word": "или",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "им",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "именительный",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "иметь",
@@ -468,12 +1613,287 @@
     ]
   },
   {
+    "word": "имя",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "индекс",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "индийский",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "иностранец",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "иностранка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "иностранный",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "институт",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "интернет",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "испанец",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "испанский",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "италия",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "итальянский",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "их",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "июль",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "июнь",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "йогурт",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "к",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "как",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "какой",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "капуста",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "карандаш",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "карта",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "картофель",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "карточка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "картошка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "касса",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "кассир",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "квартира",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "кг",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "кило",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "килограмм",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "километр",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "кино",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "кинотеатр",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "китаец",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "китай",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "китайский",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "класс",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "класть",
     "reading": "",
     "meanings": [
       "put",
       "lay (down)"
     ]
+  },
+  {
+    "word": "ключ",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "км",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "книга",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "книжка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "книжный",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "когда",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "кожа",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "кока-кола",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "колбаса",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "команда",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "комната",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "компьютер",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "конверт",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "конец",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "консул",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "консульство",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "конфета",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "кончаться",
@@ -492,6 +1912,91 @@
     ]
   },
   {
+    "word": "коньяк",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "копейка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "коричневый",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "короткий",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "кофе",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "кошка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "красиво",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "красивый",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "красный",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "краткий",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "кресло",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "кровать",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "круг",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "круглый",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "кружка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "кто",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "куда",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "купить",
     "reading": "",
     "meanings": [
@@ -500,11 +2005,76 @@
     ]
   },
   {
+    "word": "курица",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "куртка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "кухня",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "лампа",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "левый",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "легко",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "лежать",
     "reading": "",
     "meanings": [
       "lie"
     ]
+  },
+  {
+    "word": "лекарство",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "лето",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "лимон",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "литр",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "лифчик",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "лицо",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "ложка",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "ломать",
@@ -515,11 +2085,211 @@
     ]
   },
   {
+    "word": "лук",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "любимый",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "любить",
     "reading": "",
     "meanings": [
       "love"
     ]
+  },
+  {
+    "word": "люди",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "магазин",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "май",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "макароны",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "маленький",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "мало",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "мальчик",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "мама",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "марка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "март",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "масло",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "мать",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "машина",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "мебель",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "мед",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "медленный",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "место",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "местоимение",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "месяц",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "метр",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "метро",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "милиционер",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "милиция",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "минута",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "мне",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "много",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "мобильник",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "мобильный",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "может",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "можно",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "мой",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "молодец",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "молодой",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "молоко",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "морковь",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "мороженое",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "москва",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "мотоцикл",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "мочь",
@@ -530,11 +2300,91 @@
     ]
   },
   {
+    "word": "муж",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "мужской",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "мужчина",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "музыка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "музыкальный",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "музыкант",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "мука",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "мы",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "мыло",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "мыть",
     "reading": "",
     "meanings": [
       "wash"
     ]
+  },
+  {
+    "word": "мышка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "мягкий",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "мясо",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "мяч",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "на",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "надо",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "название",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "назвать",
@@ -569,12 +2419,52 @@
     ]
   },
   {
+    "word": "наизусть",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "написать",
     "reading": "",
     "meanings": [
       "write",
       "type"
     ]
+  },
+  {
+    "word": "напиток",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "например",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "народ",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "нас",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "настоящее",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "настоящий",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "национальность",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "начать",
@@ -609,6 +2499,131 @@
     ]
   },
   {
+    "word": "наш",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "не",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "невысокий",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "неделя",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "некрасивый",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "нельзя",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "немец",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "немка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "непонятный",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "неправильный",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "непростой",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "нет",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "нехорошо",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "низ",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "низкий",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "новый",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "нога",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "нож",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "ноль",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "номер",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "нормально",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "нос",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "носок",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "ночь",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "ноябрь",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "нравиться",
     "reading": "",
     "meanings": [
@@ -617,12 +2632,42 @@
     ]
   },
   {
+    "word": "нужно",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "нужный",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "обед",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "обедать",
     "reading": "",
     "meanings": [
       "have dinner / lunch",
       "dine"
     ]
+  },
+  {
+    "word": "обувь",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "общежитие",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "объявление",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "объяснить",
@@ -641,12 +2686,27 @@
     ]
   },
   {
+    "word": "овощ",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "огурец",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "одеваться",
     "reading": "",
     "meanings": [
       "dress (oneself)",
       "put one's clothes on"
     ]
+  },
+  {
+    "word": "одежда",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "одеться",
@@ -657,12 +2717,107 @@
     ]
   },
   {
+    "word": "одеяло",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "один",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "одиннадцать",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "означать",
     "reading": "",
     "meanings": [
       "signify",
       "mean"
     ]
+  },
+  {
+    "word": "окно",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "октябрь",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "олимпиада",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "он",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "она",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "они",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "оно",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "опасный",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "опять",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "оранжевый",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "орех",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "осень",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "остановка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "осторожно",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "от",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "ответ",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "ответить",
@@ -697,6 +2852,11 @@
     ]
   },
   {
+    "word": "отец",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "открывать",
     "reading": "",
     "meanings": [
@@ -704,11 +2864,41 @@
     ]
   },
   {
+    "word": "открытка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "открыто",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "открыть",
     "reading": "",
     "meanings": [
       "open"
     ]
+  },
+  {
+    "word": "откуда",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "отправитель",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "очень",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "очки",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "ошибаться",
@@ -727,12 +2917,47 @@
     ]
   },
   {
+    "word": "ошибка",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "падать",
     "reading": "",
     "meanings": [
       "fall",
       "drop"
     ]
+  },
+  {
+    "word": "падеж",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "палец",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "пальто",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "папа",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "паспорт",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "пассажир",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "пасть",
@@ -743,12 +2968,32 @@
     ]
   },
   {
+    "word": "певец",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "певица",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "пепси-кола",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "перевести",
     "reading": "",
     "meanings": [
       "lead",
       "transfer"
     ]
+  },
+  {
+    "word": "перевод",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "переводить",
@@ -759,12 +3004,37 @@
     ]
   },
   {
+    "word": "переводчик",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "перейти",
     "reading": "",
     "meanings": [
       "cross",
       "go / get over"
     ]
+  },
+  {
+    "word": "перемена",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "перерыв",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "переулок",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "переход",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "переходить",
@@ -775,6 +3045,26 @@
     ]
   },
   {
+    "word": "перец",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "перчатка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "песня",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "петербург",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "петь",
     "reading": "",
     "meanings": [
@@ -783,11 +3073,61 @@
     ]
   },
   {
+    "word": "печь",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "пешеход",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "пешеходный",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "пиво",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "пиджак",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "пижама",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "пирог",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "пирожное",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "пирожок",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "писать",
     "reading": "",
     "meanings": [
       "write"
     ]
+  },
+  {
+    "word": "письмо",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "пить",
@@ -798,11 +3138,46 @@
     ]
   },
   {
+    "word": "пицца",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "плавать",
     "reading": "",
     "meanings": [
       "swim"
     ]
+  },
+  {
+    "word": "платье",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "плита",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "плохо",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "плохой",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "площадь",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "победа",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "побежать",
@@ -837,12 +3212,22 @@
     ]
   },
   {
+    "word": "погода",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "подарить",
     "reading": "",
     "meanings": [
       "give",
       "make a present"
     ]
+  },
+  {
+    "word": "подарок",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "подписать",
@@ -859,6 +3244,21 @@
     ]
   },
   {
+    "word": "подпись",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "подруга",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "подушка",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "поедать",
     "reading": "",
     "meanings": [
@@ -873,6 +3273,26 @@
       "поедать",
       "eat up"
     ]
+  },
+  {
+    "word": "пожалуйста",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "пожар",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "пожарный",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "пожилой",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "позавтракать",
@@ -922,12 +3342,52 @@
     ]
   },
   {
+    "word": "пока",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "покупать",
     "reading": "",
     "meanings": [
       "buy",
       "purchase"
     ]
+  },
+  {
+    "word": "покупка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "пол",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "полгода",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "полицейский",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "полиция",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "полка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "полкило",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "положить",
@@ -946,6 +3406,11 @@
     ]
   },
   {
+    "word": "полотенце",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "получать",
     "reading": "",
     "meanings": [
@@ -960,6 +3425,31 @@
       "find",
       "take"
     ]
+  },
+  {
+    "word": "полчаса",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "полька",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "польский",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "поляк",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "помидор",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "помнить",
@@ -993,6 +3483,11 @@
     ]
   },
   {
+    "word": "понедельник",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "понимать",
     "reading": "",
     "meanings": [
@@ -1007,6 +3502,16 @@
       "please",
       "like"
     ]
+  },
+  {
+    "word": "понятно",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "понятный",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "понять",
@@ -1040,11 +3545,81 @@
     ]
   },
   {
+    "word": "посол",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "посторонний",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "посуда",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "поужинать",
     "reading": "",
     "meanings": [
       "take / have supper"
     ]
+  },
+  {
+    "word": "почему",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "почта",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "правильно",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "правильный",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "правый",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "праздник",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "предлог",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "предложение",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "прекрасно",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "преподаватель",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "привет",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "пригласить",
@@ -1104,6 +3679,26 @@
     ]
   },
   {
+    "word": "приятно",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "проблема",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "продавец",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "продавщица",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "произнести",
     "reading": "",
     "meanings": [
@@ -1120,12 +3715,37 @@
     ]
   },
   {
+    "word": "прокладка",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "просить",
     "reading": "",
     "meanings": [
       "ask",
       "beg"
     ]
+  },
+  {
+    "word": "проспект",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "просто",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "простой",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "проход",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "прочитать",
@@ -1143,12 +3763,72 @@
     ]
   },
   {
+    "word": "прошедший",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "прошлое",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "прошлый",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "пульт",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "пятнадцать",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "пятница",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "пять",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "пятьдесят",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "пятьсот",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "работа",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "работать",
     "reading": "",
     "meanings": [
       "work",
       "function"
     ]
+  },
+  {
+    "word": "раз",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "разведенный",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "раздеваться",
@@ -1167,6 +3847,11 @@
     ]
   },
   {
+    "word": "раковина",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "рассказать",
     "reading": "",
     "meanings": [
@@ -1183,6 +3868,56 @@
     ]
   },
   {
+    "word": "растительный",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "ребенок",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "ребята",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "регистрация",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "республика",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "рис",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "рисунок",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "род",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "родина",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "родитель",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "родить",
     "reading": "",
     "meanings": [
@@ -1197,6 +3932,121 @@
     ]
   },
   {
+    "word": "рождение",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "розовый",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "российский",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "россия",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "рот",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "рубашка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "рубль",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "рука",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "русский",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "ручка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "рыба",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "рынок",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "салат",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "самолет",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "сантиметр",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "сапог",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "сахар",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "свет",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "светло",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "светлый",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "светофор",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "свинина",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "свитер",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "своровать",
     "reading": "",
     "meanings": [
@@ -1206,11 +4056,91 @@
     ]
   },
   {
+    "word": "сдача",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "сделать",
     "reading": "",
     "meanings": [
       "make"
     ]
+  },
+  {
+    "word": "себе",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "себя",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "север",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "сегодня",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "сейчас",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "секунда",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "семнадцать",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "семь",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "семьдесят",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "семьсот",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "семья",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "сентябрь",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "сердце",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "серый",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "сестра",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "сесть",
@@ -1221,12 +4151,22 @@
     ]
   },
   {
+    "word": "сигарета",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "сидеть",
     "reading": "",
     "meanings": [
       "sit",
       "be perched"
     ]
+  },
+  {
+    "word": "синий",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "сказать",
@@ -1237,6 +4177,56 @@
     ]
   },
   {
+    "word": "сколько",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "скоро",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "сладкий",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "следующий",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "сливки",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "словарь",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "слово",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "слог",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "сложно",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "сложный",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "слушать",
     "reading": "",
     "meanings": [
@@ -1245,12 +4235,22 @@
     ]
   },
   {
+    "word": "сметана",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "смотреть",
     "reading": "",
     "meanings": [
       "look",
       "look (at)"
     ]
+  },
+  {
+    "word": "снег",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "снимать",
@@ -1269,6 +4269,76 @@
     ]
   },
   {
+    "word": "со",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "собака",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "согласный",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "сок",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "соленый",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "солнце",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "соль",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "сон",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "сорок",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "сосед",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "соседка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "сосиска",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "сотовый",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "спасибо",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "спать",
     "reading": "",
     "meanings": [
@@ -1282,6 +4352,31 @@
     "meanings": [
       "ripen"
     ]
+  },
+  {
+    "word": "спина",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "спичка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "спорт",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "спортивный",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "спортсмен",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "спрашивать",
@@ -1300,12 +4395,22 @@
     ]
   },
   {
+    "word": "среда",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "ставить",
     "reading": "",
     "meanings": [
       "put",
       "place"
     ]
+  },
+  {
+    "word": "стакан",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "станцевать",
@@ -1315,6 +4420,21 @@
     ]
   },
   {
+    "word": "станция",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "старый",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "сто",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "стоить",
     "reading": "",
     "meanings": [
@@ -1322,11 +4442,96 @@
     ]
   },
   {
+    "word": "стол",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "столица",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "столовая",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "столько",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "стоп",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "стоять",
     "reading": "",
     "meanings": [
       "stand"
     ]
+  },
+  {
+    "word": "страна",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "страница",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "студент",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "студентка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "стул",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "суббота",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "субъект",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "сумка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "суп",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "супермаркет",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "счет",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "сша",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "сыграть",
@@ -1337,11 +4542,276 @@
     ]
   },
   {
+    "word": "сын",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "сыр",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "сюда",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "та",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "так",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "такой",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "такси",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "там",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "танцевать",
     "reading": "",
     "meanings": [
       "dance"
     ]
+  },
+  {
+    "word": "тарелка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "твердый",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "твой",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "те",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "тебе",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "текст",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "телевизор",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "телефон",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "темно",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "темный",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "теннис",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "тепло",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "теплый",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "тест",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "тетрадь",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "тихо",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "то",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "только",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "торт",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "тост",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "тот",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "точка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "трамвай",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "транскрипция",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "транспорт",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "три",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "тридцать",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "тринадцать",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "триста",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "троллейбус",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "тротуар",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "трудно",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "трудный",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "трусы",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "ту",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "туалет",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "турист",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "тут",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "туфли",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "ты",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "тысяча",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "тяжело",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "тяжелый",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "у",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "ударение",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "уезжать",
@@ -1360,6 +4830,11 @@
     ]
   },
   {
+    "word": "ужин",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "ужинать",
     "reading": "",
     "meanings": [
@@ -1373,6 +4848,26 @@
       "leave",
       "go away / off"
     ]
+  },
+  {
+    "word": "украина",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "украинец",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "украинский",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "улица",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "умереть",
@@ -1399,6 +4894,11 @@
     ]
   },
   {
+    "word": "умный",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "умываться",
     "reading": "",
     "meanings": [
@@ -1413,12 +4913,57 @@
     ]
   },
   {
+    "word": "университет",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "урок",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "усталый",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "утро",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "ухо",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "уходить",
     "reading": "",
     "meanings": [
       "leave",
       "go away"
     ]
+  },
+  {
+    "word": "учебник",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "ученик",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "учитель",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "учительница",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "учить",
@@ -1437,12 +4982,112 @@
     ]
   },
   {
+    "word": "фамилия",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "февраль",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "фильм",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "финн",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "финский",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "фиолетовый",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "фото",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "фотография",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "франция",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "француз",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "французский",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "фрукт",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "футбол",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "хлеб",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "ходить",
     "reading": "",
     "meanings": [
       "go",
       "walk"
     ]
+  },
+  {
+    "word": "хоккей",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "холод",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "холодильник",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "холодный",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "хороший",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "хорошо",
+    "reading": "",
+    "meanings": []
   },
   {
     "word": "хотеть",
@@ -1453,10 +5098,265 @@
     ]
   },
   {
+    "word": "цвет",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "цена",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "чай",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "чайник",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "чайный",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "час",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "часть",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "часы",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "чашка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "человек",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "чемодан",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "чемпион",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "черный",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "чеснок",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "четверг",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "четыре",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "четыреста",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "четырнадцать",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "число",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "читать",
     "reading": "",
     "meanings": [
       "read"
     ]
+  },
+  {
+    "word": "чтение",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "что",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "шампунь",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "шапка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "шестнадцать",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "шесть",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "шестьдесят",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "шестьсот",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "шкаф",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "школа",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "шоколад",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "штраф",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "шутка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "экзамен",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "экран",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "электрический",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "электричество",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "эскалатор",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "эта",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "этаж",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "эти",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "это",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "этот",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "юбка",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "юг",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "я",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "яблоко",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "язык",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "яйцо",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "январь",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "японец",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "японский",
+    "reading": "",
+    "meanings": []
   }
 ]

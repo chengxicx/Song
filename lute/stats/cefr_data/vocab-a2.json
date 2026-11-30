@@ -1,40 +1,5 @@
 [
   {
-    "word": "ID",
-    "reading": "",
-    "meanings": []
-  },
-  {
-    "word": "ID card",
-    "reading": "",
-    "meanings": []
-  },
-  {
-    "word": "IT",
-    "reading": "",
-    "meanings": []
-  },
-  {
-    "word": "MP3 player",
-    "reading": "",
-    "meanings": []
-  },
-  {
-    "word": "Ms./Ms",
-    "reading": "",
-    "meanings": []
-  },
-  {
-    "word": "Olympic",
-    "reading": "",
-    "meanings": []
-  },
-  {
-    "word": "PC",
-    "reading": "",
-    "meanings": []
-  },
-  {
     "word": "ability",
     "reading": "",
     "meanings": []
@@ -56,6 +21,11 @@
   },
   {
     "word": "accident",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "accord",
     "reading": "",
     "meanings": []
   },
@@ -156,6 +126,11 @@
   },
   {
     "word": "affair",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "African",
     "reading": "",
     "meanings": []
   },
@@ -390,6 +365,16 @@
     "meanings": []
   },
   {
+    "word": "Asia",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "Asian",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "asleep",
     "reading": "",
     "meanings": []
@@ -451,6 +436,11 @@
   },
   {
     "word": "audio",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "Australian",
     "reading": "",
     "meanings": []
   },
@@ -650,6 +640,11 @@
     "meanings": []
   },
   {
+    "word": "Bible",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "bill",
     "reading": "",
     "meanings": []
@@ -741,6 +736,11 @@
   },
   {
     "word": "bother",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "boundary",
     "reading": "",
     "meanings": []
   },
@@ -865,6 +865,11 @@
     "meanings": []
   },
   {
+    "word": "Canada",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "capital",
     "reading": "",
     "meanings": []
@@ -901,6 +906,11 @@
   },
   {
     "word": "castle",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "Catholic",
     "reading": "",
     "meanings": []
   },
@@ -1005,6 +1015,11 @@
     "meanings": []
   },
   {
+    "word": "cheers",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "chef",
     "reading": "",
     "meanings": []
@@ -1050,6 +1065,11 @@
     "meanings": []
   },
   {
+    "word": "Chinese",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "chirp",
     "reading": "",
     "meanings": []
@@ -1061,6 +1081,11 @@
   },
   {
     "word": "cigarette",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "circumstances",
     "reading": "",
     "meanings": []
   },
@@ -1420,6 +1445,11 @@
     "meanings": []
   },
   {
+    "word": "crisps",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "criticize/criticise",
     "reading": "",
     "meanings": []
@@ -1640,6 +1670,11 @@
     "meanings": []
   },
   {
+    "word": "dining",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "dinosaur",
     "reading": "",
     "meanings": []
@@ -1836,6 +1871,11 @@
   },
   {
     "word": "east",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "Easter",
     "reading": "",
     "meanings": []
   },
@@ -2170,6 +2210,11 @@
     "meanings": []
   },
   {
+    "word": "favourite",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "fear",
     "reading": "",
     "meanings": []
@@ -2415,6 +2460,11 @@
     "meanings": []
   },
   {
+    "word": "funding",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "furniture",
     "reading": "",
     "meanings": []
@@ -2565,6 +2615,16 @@
     "meanings": []
   },
   {
+    "word": "Greek",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "grey",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "grilled",
     "reading": "",
     "meanings": []
@@ -2581,6 +2641,11 @@
   },
   {
     "word": "guidebook",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "guidelines",
     "reading": "",
     "meanings": []
   },
@@ -2785,6 +2850,16 @@
     "meanings": []
   },
   {
+    "word": "ID",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "ID card",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "ill",
     "reading": "",
     "meanings": []
@@ -2850,6 +2925,11 @@
     "meanings": []
   },
   {
+    "word": "incorporate",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "increase",
     "reading": "",
     "meanings": []
@@ -2861,6 +2941,11 @@
   },
   {
     "word": "independence",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "Indian",
     "reading": "",
     "meanings": []
   },
@@ -2901,6 +2986,16 @@
   },
   {
     "word": "inspiration",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "install",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "installation",
     "reading": "",
     "meanings": []
   },
@@ -2960,7 +3055,32 @@
     "meanings": []
   },
   {
+    "word": "Iraqui",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "Islam",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "Israel",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "issue",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "Italian",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "Italy",
     "reading": "",
     "meanings": []
   },
@@ -2975,7 +3095,27 @@
     "meanings": []
   },
   {
+    "word": "Japan",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "Japanese",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "jelly",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "Jew",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "Jewish",
     "reading": "",
     "meanings": []
   },
@@ -3095,6 +3235,11 @@
     "meanings": []
   },
   {
+    "word": "Latin",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "latter",
     "reading": "",
     "meanings": []
@@ -3175,6 +3320,11 @@
     "meanings": []
   },
   {
+    "word": "licence",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "license/licence",
     "reading": "",
     "meanings": []
@@ -3211,6 +3361,11 @@
   },
   {
     "word": "load",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "loads",
     "reading": "",
     "meanings": []
   },
@@ -3480,6 +3635,11 @@
     "meanings": []
   },
   {
+    "word": "module",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "mood",
     "reading": "",
     "meanings": []
@@ -3496,6 +3656,16 @@
   },
   {
     "word": "motorway",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "MP3 player",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "Ms./Ms",
     "reading": "",
     "meanings": []
   },
@@ -3521,6 +3691,11 @@
   },
   {
     "word": "musical",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "Muslim",
     "reading": "",
     "meanings": []
   },
@@ -3675,6 +3850,11 @@
     "meanings": []
   },
   {
+    "word": "oh",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "oil",
     "reading": "",
     "meanings": []
@@ -3685,7 +3865,17 @@
     "meanings": []
   },
   {
+    "word": "Olympic",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "omelet/omelette",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "ongoing",
     "reading": "",
     "meanings": []
   },
@@ -3840,6 +4030,11 @@
     "meanings": []
   },
   {
+    "word": "PC",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "pea",
     "reading": "",
     "meanings": []
@@ -3866,6 +4061,11 @@
   },
   {
     "word": "pepper",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "percent",
     "reading": "",
     "meanings": []
   },
@@ -4120,6 +4320,11 @@
     "meanings": []
   },
   {
+    "word": "practise",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "precise",
     "reading": "",
     "meanings": []
@@ -4211,6 +4416,11 @@
   },
   {
     "word": "professional",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "programme",
     "reading": "",
     "meanings": []
   },
@@ -4370,6 +4580,11 @@
     "meanings": []
   },
   {
+    "word": "realise",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "realize/realise",
     "reading": "",
     "meanings": []
@@ -4496,6 +4711,11 @@
   },
   {
     "word": "represent",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "representation",
     "reading": "",
     "meanings": []
   },
@@ -4656,6 +4876,11 @@
   },
   {
     "word": "rush",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "Russian",
     "reading": "",
     "meanings": []
   },
@@ -5190,6 +5415,16 @@
     "meanings": []
   },
   {
+    "word": "Spain",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "Spanish",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "speaker",
     "reading": "",
     "meanings": []
@@ -5291,6 +5526,11 @@
   },
   {
     "word": "stomachache",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "storey",
     "reading": "",
     "meanings": []
   },
@@ -5581,6 +5821,11 @@
   },
   {
     "word": "textbook",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "theatre",
     "reading": "",
     "meanings": []
   },
@@ -6075,6 +6320,11 @@
     "meanings": []
   },
   {
+    "word": "Welsh",
+    "reading": "",
+    "meanings": []
+  },
+  {
     "word": "west",
     "reading": "",
     "meanings": []
@@ -6211,6 +6461,11 @@
   },
   {
     "word": "youth",
+    "reading": "",
+    "meanings": []
+  },
+  {
+    "word": "zero",
     "reading": "",
     "meanings": []
   },

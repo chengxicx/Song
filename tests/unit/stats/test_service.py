@@ -31,6 +31,8 @@ from lute.stats.service import (
     get_french_words,
     get_arabic_data,
     get_arabic_words,
+    get_italian_data,
+    get_italian_words,
     get_hsk2_data,
     get_hsk2_words,
     get_hsk3_data,
@@ -1081,6 +1083,114 @@ def test_arabic_words_and_export_endpoints(arabic, app_context, client):
     assert any("أب" in ln for ln in lines[1:])
 
     resp = client.get(f"/stats/arabic_export?lang_id={arabic.id}&level=all&filter=all")
+    assert resp.status_code == 200
+    body = resp.get_data(as_text=True)
+    assert "A1," in body
+    assert "C2," in body
+
+
+def test_get_italian_data_counts_by_level(italian, app_context):
+    "Seen/mastered counts attributed to Italian CEFR levels."
+    _save_jp_term(italian, "libro", 99)  # mastered (A1)
+    _save_jp_term(italian, "mangiare", 3)  # seen, not mastered (A2)
+    _save_jp_term(italian, "casa", 98)  # ignored -> not seen (A1)
+    _save_jp_term(italian, "città", 5)  # seen (A1)
+    _save_jp_term(italian, "xyzparolainventatazzz", 99)  # not in list
+
+    data = get_italian_data(db.session, italian.id)
+
+    lv = {l["level"]: l for l in data["levels"]}
+    assert len(lv) == 6
+    assert lv["A1"]["mastered"] == 1
+    assert lv["A1"]["seen"] == 2  # libro + città
+    assert lv["A2"]["seen"] == 1
+    assert data["total_mastered"] == 1
+    assert data["total_seen"] == 3
+
+
+def test_get_italian_data_inflected_forms(italian, app_context):
+    "Plurals, elided articles and participles expand to their lemma."
+    _save_jp_term(italian, "libri", 99)  # libri -> libro (A1)
+    _save_jp_term(italian, "l'amico", 3)  # l'amico -> amico (A1)
+    _save_jp_term(italian, "mangiato", 5)  # mangiato -> mangiare (A2)
+
+    data = get_italian_data(db.session, italian.id)
+    lv = {l["level"]: l for l in data["levels"]}
+    assert lv["A1"]["seen"] == 2
+    assert lv["A2"]["seen"] == 1
+    assert data["total_seen"] == 3
+
+
+def test_italian_data_endpoint(italian, app_context, client):
+    "The /stats/italian_data endpoint returns level data for an Italian language."
+    _save_jp_term(italian, "libro", 99)
+
+    resp = client.get(f"/stats/italian_data?lang_id={italian.id}")
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["total"] > 0
+    assert len(data["levels"]) == 6
+    a1 = next(l for l in data["levels"] if l["level"] == "A1")
+    assert a1["mastered"] == 1
+
+    resp = client.get("/stats/italian_data")
+    assert resp.status_code == 400
+    resp = client.get("/stats/italian_data?lang_id=abc")
+    assert resp.status_code == 400
+
+
+def test_get_italian_words_filters(italian, app_context):
+    "Drilldown respects the unmastered/mastered/notseen filters."
+    _save_jp_term(italian, "libro", 99)
+    _save_jp_term(italian, "mangiare", 3)
+
+    unmastered = get_italian_words(db.session, italian.id, "A1", "unmastered")
+    mastered = get_italian_words(db.session, italian.id, "A1", "mastered")
+    a2_unmastered = get_italian_words(db.session, italian.id, "A2", "unmastered")
+    notseen = get_italian_words(db.session, italian.id, "A1", "notseen")
+
+    assert [w["word"] for w in unmastered] == []
+    assert [w["word"] for w in mastered] == ["libro"]
+    assert mastered[0]["status_text"] == "Well Known"
+    assert [w["word"] for w in a2_unmastered] == ["mangiare"]
+
+    notseen_words = [w["word"] for w in notseen]
+    assert "casa" in notseen_words  # in the A1 list, never learned
+    assert "libro" not in notseen_words
+    assert all(w["id"] is None for w in notseen)
+
+
+def test_italian_words_and_export_endpoints(italian, app_context, client):
+    "The italian_words and italian_export endpoints behave like the JLPT ones."
+    _save_jp_term(italian, "libro", 99)
+    _save_jp_term(italian, "mangiare", 3)
+
+    resp = client.get(
+        f"/stats/italian_words?lang_id={italian.id}&level=A2&filter=unmastered&page=1"
+    )
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["total"] >= 1
+
+    resp = client.get(
+        f"/stats/italian_words?lang_id={italian.id}&level=A1&filter=bogus"
+    )
+    assert resp.status_code == 400
+    resp = client.get(f"/stats/italian_words?lang_id={italian.id}&level=all")
+    assert resp.status_code == 400
+
+    resp = client.get(
+        f"/stats/italian_export?lang_id={italian.id}&level=A1&filter=mastered"
+    )
+    assert resp.status_code == 200
+    assert resp.mimetype == "text/csv"
+    lines = resp.get_data(as_text=True).strip().splitlines()
+    assert lines[0] == "Level,Word,Reading,Meaning,Status"
+    assert any("libro" in ln for ln in lines[1:])
+
+    resp = client.get(
+        f"/stats/italian_export?lang_id={italian.id}&level=all&filter=all"
+    )
     assert resp.status_code == 200
     body = resp.get_data(as_text=True)
     assert "A1," in body

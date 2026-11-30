@@ -1,15 +1,19 @@
-"""Loader + matcher for the Russian CEFR (A1-C2) verb list.
+"""Loader + matcher for the Russian CEFR (A1-C2) vocabulary list.
 
-Data source: StorkST/CoreRussianVerbs  (RussianVerbsClassification.csv).
-The per-level JSON lists are loaded at first use and cached for the
-process lifetime.
+Data sources: StorkST/CoreRussianVerbs (RussianVerbsClassification.csv,
+verbs with English glosses) supplemented with the KELLY Project Russian
+frequency list (ru_m3.xls, CC BY-NC-SA 2.0) for the rest of the
+vocabulary.  Single-word KELLY lemmas that the verb list does not cover
+are merged in; multiword expressions are omitted because a Lute term is
+a single token.  The per-level JSON lists are loaded at first use and
+cached for the process lifetime.
 
-Russian verb terms are usually stored in Lute as infinitives (the
-dictionary form), which is what the list is keyed on.  To stay tolerant
-of the odd conjugated form, matching expands a stored word into a small
-set of candidate infinitives via a lightweight morphological rule set
-(reflexive suffixes, past/present stems), and a word counts if any
-candidate is present in the list.
+Russian terms are usually stored in Lute as dictionary forms (verbs as
+infinitives, nouns in the nominative), which is what the list is keyed
+on.  To stay tolerant of the odd conjugated form, matching expands a
+stored word into a small set of candidate infinitives via a lightweight
+morphological rule set (reflexive suffixes, past/present stems), and a
+word counts if any candidate is present in the list.
 
 A term is "seen" if its WoStatus is one of 1,2,3,4,5,99 (anything that
 is not Unknown=0 or Ignored=98).  A term is "mastered" if WoStatus == 99.
@@ -88,9 +92,12 @@ def base_candidates(word):
     if not w:
         return set()
     cands = {w}
-    # ё is often typed/stored as е; match both.
+    # ё is often typed/stored as е (and the KELLY list mixes both);
+    # match either spelling.
     if "ё" in w:
         cands.add(w.replace("ё", "е"))
+    elif "е" in w:
+        cands.add(w.replace("е", "ё"))
     # reflexive verbs: drop the reflexive marker.
     if w.endswith("ся") and len(w) > 4:
         cands.add(w[:-2])

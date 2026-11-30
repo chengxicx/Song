@@ -1,9 +1,11 @@
 """Loader + matcher for the English CEFR (A1-C2) vocabulary lists.
 
-Data source: katherine-welbourne/english-cefr-text-generator
-  ENGLISH_CERF_WORDS.csv  (MIT license).
-The per-level JSON lists are loaded at first use and cached for the
-process lifetime.
+Data sources: katherine-welbourne/english-cefr-text-generator
+  ENGLISH_CERF_WORDS.csv  (MIT license), supplemented with the KELLY
+Project English frequency list (en_m3.xls, CC BY-NC-SA 2.0).  Entries
+from the KELLY list are only added when the base list does not have the
+word, so existing levels and glosses are unchanged.  The per-level JSON
+lists are loaded at first use and cached for the process lifetime.
 
 English terms are stored as surface forms in Lute (e.g. "running", "ran"),
 but the CEFR list is keyed on base forms ("run").  Matching therefore

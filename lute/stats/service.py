@@ -258,6 +258,7 @@ def get_term_languages(session):
             "is_thai": str(r[1] or "").strip().lower() == "thai",
             "is_french": str(r[1] or "").strip().lower() == "french",
             "is_arabic": str(r[1] or "").strip().lower() == "arabic",
+            "is_italian": str(r[1] or "").strip().lower() == "italian",
             "is_chinese": str(r[1] or "").strip().lower()
             in ("chinese", "mandarin chinese", "mandarin"),
         }
@@ -822,6 +823,48 @@ def get_arabic_words(session, lang_id, level, word_filter):
         arabic_level,
         level_words,
         _arabic_headwords,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Italian CEFR report (KELLY Project frequency list).
+# ---------------------------------------------------------------------------
+
+
+def get_italian_data(session, lang_id):
+    "Italian CEFR (A1-C2) progress for the given Italian language."
+    from lute.stats.italian_data import LEVELS, italian_level, level_totals
+
+    return _level_progress(session, lang_id, LEVELS, italian_level, level_totals())
+
+
+def _norm_it(word):
+    "Normalize an Italian term for matching."
+    from lute.stats.italian_data import normalize
+
+    return normalize(word)
+
+
+def _italian_headwords(word):
+    "Italian headwords a stored term expands to (for 'not seen')."
+    from lute.stats.italian_data import base_forms_for
+
+    return base_forms_for(word)
+
+
+def get_italian_words(session, lang_id, level, word_filter):
+    "All words for an Italian CEFR level and filter."
+    from lute.stats.italian_data import level_words, italian_level
+
+    return _level_words(
+        session,
+        lang_id,
+        level,
+        word_filter,
+        _norm_it,
+        italian_level,
+        level_words,
+        _italian_headwords,
     )
 
 

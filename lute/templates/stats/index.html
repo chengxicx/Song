@@ -38,8 +38,8 @@
   }
 
   /* JLPT progress panel */
-  .jlpt-btn, .cefr-btn, .topik-btn, .dele-btn, .rus-btn, .ger-btn, .th-btn, .fr-btn, .ar-btn, .zh-btn { margin-left: 10px; cursor: pointer; background: var(--chart-card-bg, #fff); color: var(--chart-tick-major-color, #212529); font-weight: 600; }
-  .jlpt-btn:hover, .cefr-btn:hover, .topik-btn:hover, .dele-btn:hover, .rus-btn:hover, .ger-btn:hover, .th-btn:hover, .fr-btn:hover, .ar-btn:hover, .zh-btn:hover { background: var(--chart-grid-color, #f1f3f5); }
+  .jlpt-btn, .cefr-btn, .topik-btn, .dele-btn, .rus-btn, .ger-btn, .th-btn, .fr-btn, .ar-btn, .ita-btn, .zh-btn { margin-left: 10px; cursor: pointer; background: var(--chart-card-bg, #fff); color: var(--chart-tick-major-color, #212529); font-weight: 600; }
+  .jlpt-btn:hover, .cefr-btn:hover, .topik-btn:hover, .dele-btn:hover, .rus-btn:hover, .ger-btn:hover, .th-btn:hover, .fr-btn:hover, .ar-btn:hover, .ita-btn:hover, .zh-btn:hover { background: var(--chart-grid-color, #f1f3f5); }
   .jlpt-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
   .jlpt-sub { font-size: 12px; color: var(--chart-tick-color, #6c757d); }
   .jlpt-section {
@@ -389,7 +389,7 @@
     <select id="ov-lang" class="ov-lang-select">
       <option value="all">{{ t('All languages') }}</option>
       {% for lang in term_languages %}
-      <option value="{{ lang.id }}" {% if lang.id == default_lang_id %}selected{% endif %} data-jp="{{ '1' if lang.is_japanese else '0' }}" data-en="{{ '1' if lang.is_english else '0' }}" data-ko="{{ '1' if lang.is_korean else '0' }}" data-es="{{ '1' if lang.is_spanish else '0' }}" data-ru="{{ '1' if lang.is_russian else '0' }}" data-de="{{ '1' if lang.is_german else '0' }}" data-th="{{ '1' if lang.is_thai else '0' }}" data-fr="{{ '1' if lang.is_french else '0' }}" data-ar="{{ '1' if lang.is_arabic else '0' }}" data-zh="{{ '1' if lang.is_chinese else '0' }}">{{ lang.name }} ({{ lang.count }})</option>
+      <option value="{{ lang.id }}" {% if lang.id == default_lang_id %}selected{% endif %} data-jp="{{ '1' if lang.is_japanese else '0' }}" data-en="{{ '1' if lang.is_english else '0' }}" data-ko="{{ '1' if lang.is_korean else '0' }}" data-es="{{ '1' if lang.is_spanish else '0' }}" data-ru="{{ '1' if lang.is_russian else '0' }}" data-de="{{ '1' if lang.is_german else '0' }}" data-th="{{ '1' if lang.is_thai else '0' }}" data-fr="{{ '1' if lang.is_french else '0' }}" data-ar="{{ '1' if lang.is_arabic else '0' }}" data-it="{{ '1' if lang.is_italian else '0' }}" data-zh="{{ '1' if lang.is_chinese else '0' }}">{{ lang.name }} ({{ lang.count }})</option>
       {% endfor %}
     </select>
     <button type="button" id="jlpt-btn" class="ov-lang-select jlpt-btn" style="display:none;">JLPT</button>
@@ -401,6 +401,7 @@
     <button type="button" id="th-btn" class="ov-lang-select th-btn" style="display:none;">{{ t('Thai Freq') }}</button>
     <button type="button" id="fr-btn" class="ov-lang-select fr-btn" style="display:none;">{{ t('French CEFR') }}</button>
     <button type="button" id="ar-btn" class="ov-lang-select ar-btn" style="display:none;">{{ t('Arabic CEFR') }}</button>
+    <button type="button" id="ita-btn" class="ov-lang-select ita-btn" style="display:none;">{{ t('Italian CEFR') }}</button>
     <button type="button" id="zh2-btn" class="ov-lang-select zh-btn" style="display:none;">{{ t('HSK 2.0') }}</button>
     <button type="button" id="zh3-btn" class="ov-lang-select zh-btn" style="display:none;">{{ t('HSK 3.0') }}</button>
   </div>
@@ -441,7 +442,7 @@
   <div class="chart-card">
     <div class="jlpt-head">
       <h3 style="margin:0;">{{ t('CEFR Progress') }}</h3>
-      <span class="jlpt-sub">{{ t('English · A1–C2 · data: katherine-welbourne CEFR word list') }}</span>
+      <span class="jlpt-sub">{{ t('English · CEFR A1–C2 · data: katherine-welbourne CEFR word list + KELLY Project') }}</span>
       <button type="button" id="cefr-export-all" class="jlpt-export-all">{{ t('Export all levels (CSV)') }}</button>
     </div>
 
@@ -526,12 +527,12 @@
   </div>
 </div>
 
-<!-- Russian verbs progress report -->
+<!-- Russian CEFR progress report -->
 <div id="rus-panel" style="display:none;">
   <div class="chart-card">
     <div class="jlpt-head">
-      <h3 style="margin:0;">{{ t('Russian Verbs Progress') }}</h3>
-      <span class="jlpt-sub">{{ t('Russian · A1–C2 · data: StorkST CoreRussianVerbs') }}</span>
+      <h3 style="margin:0;">{{ t('Russian Vocabulary Progress') }}</h3>
+      <span class="jlpt-sub">{{ t('Russian · CEFR A1–C2 · data: KELLY Project + StorkST CoreRussianVerbs') }}</span>
       <button type="button" id="rus-export-all" class="jlpt-export-all">{{ t('Export all levels (CSV)') }}</button>
     </div>
 
@@ -552,7 +553,7 @@
     <h4 class="jlpt-section">{{ t('By level') }}</h4>
     <div id="rus-levels"></div>
 
-    <div class="jlpt-foot">{{ t('Hover a word for meaning · Dashed cells = Not seen (from the Russian list) · Inflected forms are matched to their infinitive · Click a level bar to drill down.') }}</div>
+    <div class="jlpt-foot">{{ t('Hover a word for meaning · Dashed cells = Not seen (from the Russian list) · Inflected forms are matched to their base word · Click a level bar to drill down.') }}</div>
   </div>
 </div>
 
@@ -673,6 +674,36 @@
     <div id="ar-levels"></div>
 
     <div class="jlpt-foot">{{ t('Click a level bar to drill down · Diacritics are ignored and forms are matched to their base word · Data: KELLY (Leeds &amp; Gothenburg).') }}</div>
+  </div>
+</div>
+
+<!-- Italian CEFR progress report -->
+<div id="ita-panel" style="display:none;">
+  <div class="chart-card">
+    <div class="jlpt-head">
+      <h3 style="margin:0;">{{ t('Italian Vocabulary Progress') }}</h3>
+      <span class="jlpt-sub">{{ t('Italian · CEFR A1–C2 · data: KELLY Project') }}</span>
+      <button type="button" id="ita-export-all" class="jlpt-export-all">{{ t('Export all levels (CSV)') }}</button>
+    </div>
+
+    <h4 class="jlpt-section">{{ t('Overview') }}</h4>
+    <div class="jlpt-macro">
+      <div class="jlpt-macro-card">
+        <div class="jlpt-macro-label">{{ t('Mastered') }}</div>
+        <div class="jlpt-macro-hero"><span id="ita-mastered-pct">–</span></div>
+        <div class="jlpt-macro-detail"><span id="ita-mastered-detail">–</span> {{ t('terms') }}</div>
+      </div>
+      <div class="jlpt-macro-card">
+        <div class="jlpt-macro-label">{{ t('Seen') }}</div>
+        <div class="jlpt-macro-hero"><span id="ita-seen-pct">–</span></div>
+        <div class="jlpt-macro-detail"><span id="ita-seen-detail">–</span> {{ t('terms') }}</div>
+      </div>
+    </div>
+
+    <h4 class="jlpt-section">{{ t('By level') }}</h4>
+    <div id="ita-levels"></div>
+
+    <div class="jlpt-foot">{{ t('Click a level bar to drill down · Inflected forms are matched to their base word · Data: KELLY Project.') }}</div>
   </div>
 </div>
 
@@ -1140,6 +1171,7 @@
   const GER_COLORS = { A1: '#1dc981', A2: '#22a5f7', B1: '#f2b705', B2: '#f87454', C1: '#e8463a', C2: '#9c36b5' };
   const FR_COLORS = { A1: '#1dc981', A2: '#22a5f7', B1: '#f2b705', B2: '#f87454', C1: '#e8463a', C2: '#9c36b5' };
   const AR_COLORS = { A1: '#1dc981', A2: '#22a5f7', B1: '#f2b705', B2: '#f87454', C1: '#e8463a', C2: '#9c36b5' };
+  const ITA_COLORS = { A1: '#1dc981', A2: '#22a5f7', B1: '#f2b705', B2: '#f87454', C1: '#e8463a', C2: '#9c36b5' };
   const HSK_COLORS = { '1': '#1dc981', '2': '#22a5f7', '3': '#f2b705', '4': '#f87454', '5': '#e8463a', '6': '#9c36b5', '7': '#7048e8' };
   const THAI_COLORS = {
     '1-500': '#1dc981', '501-1000': '#22a5f7', '1001-2000': '#f2b705',
@@ -1210,6 +1242,13 @@
     urls: { data: '/stats/arabic_data', words: '/stats/arabic_words', export: '/stats/arabic_export' },
   });
 
+  const itaReport = createLevelReport({
+    langKey: 'it', btn: 'ita-btn', panel: 'ita-panel', levelsEl: 'ita-levels',
+    exportAll: 'ita-export-all', colors: ITA_COLORS, perPage: 60,
+    ids: { masteredPct: 'ita-mastered-pct', masteredDetail: 'ita-mastered-detail', seenPct: 'ita-seen-pct', seenDetail: 'ita-seen-detail' },
+    urls: { data: '/stats/italian_data', words: '/stats/italian_words', export: '/stats/italian_export' },
+  });
+
   const zh2Report = createLevelReport({
     langKey: 'zh', btn: 'zh2-btn', panel: 'zh2-panel', levelsEl: 'zh2-levels',
     exportAll: 'zh2-export-all', colors: HSK_COLORS, perPage: 60,
@@ -1250,6 +1289,7 @@
     thaiReport.sync();
     frReport.sync();
     arReport.sync();
+    itaReport.sync();
     zh2Report.sync();
     zh3Report.sync();
   };
