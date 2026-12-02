@@ -97,6 +97,7 @@ from lute.tts.routes import bp as tts_bp
 from lute.netease.routes import bp as netease_bp
 from lute.ai.routes import bp as ai_bp
 from lute.whisper.routes import bp as whisper_bp
+from lute.book.youtube_routes import bp as youtube_bp
 
 
 # Settings keys only the server reads.  They are left out of the JSON
@@ -908,6 +909,7 @@ def _create_app(app_config, extra_config):
     app.register_blueprint(anki_bp)
     app.register_blueprint(book_bp)
     app.register_blueprint(whisper_bp)
+    app.register_blueprint(youtube_bp)
     app.register_blueprint(bookmarks_bp)
     app.register_blueprint(dict_bp)
     app.register_blueprint(grammar_bp)

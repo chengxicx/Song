@@ -681,7 +681,12 @@ def _run_task(  # pylint: disable=too-many-arguments,too-many-positional-argumen
                     b.book_tags = book_params.get("tags") or []
                     b.threshold_page_tokens = 250
                     b.split_by = "paragraphs"
-                    if media_url:
+                    if b.book_type == "youtube":
+                        # The video plays from the YouTube iframe; the
+                        # downloaded audio was only for the recognizer
+                        # and is dropped by the finally block below.
+                        pass
+                    elif media_url:
                         # Large remote audio: keep streaming from the URL, the
                         # temp download was only needed for transcription.
                         b.media_url = media_url

@@ -154,6 +154,13 @@ whisper = [
 sensevoice = [
   "sherpa-onnx>=1.10",
 ]
+# yt-dlp fetches a YouTube video's own caption tracks, and its audio when
+# the video has no captions and has to be transcribed.  Installed on
+# demand from the import page / Settings (see lute.book.youtube_media),
+# so it is an extra rather than a core dependency.
+youtube = [
+  "yt-dlp>=2024.10.7",
+]
 
 [project.urls]
 Home = "https://github.com/luteorg/lute-v3"

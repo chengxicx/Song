@@ -63,7 +63,7 @@ from lute.book.forms import (
 from lute.book.types import import_type_choices
 from lute.book.stats import Service as StatsService
 from lute.book.stats import get_difficulty_label
-from lute.book import sensevoice
+from lute.book import sensevoice, whisper_transcribe, youtube_media
 from lute.multiuser.context import get_current_user
 from lute.multiuser.permissions import admin_only_if_multiuser_json
 from lute.i18n import t
@@ -482,37 +482,154 @@ def _resolve_remote_media(url):
         return None, url
 
 
+def _youtube_asr_ready(model_size, language):
+    """
+    Whether the picked transcription engine can run for this language on
+    this server.
+
+    An empty model_size means the request came without the picker (a
+    plain POST), so any installed engine counts.
+    """
+    model_size = (model_size or "").strip()
+    if model_size == "sensevoice":
+        return sensevoice.installed() and sensevoice.lang_code_for(language) is not None
+    if model_size:
+        return whisper_transcribe.whisper_status()["installed"]
+    if whisper_transcribe.whisper_status()["installed"]:
+        return True
+    return sensevoice.installed() and sensevoice.lang_code_for(language) is not None
+
+
+def _resolve_youtube_source(url, language):
+    """
+    The source an "auto" request ends up using: the video's own caption
+    track when there is one, else speech recognition, else "" (nothing
+    automatic is possible -- the caller reports it rather than silently
+    creating an empty book).
+    """
+    if youtube_media.youtube_status()["installed"]:
+        preferred = whisper_transcribe.whisper_lang_code(language) or None
+        try:
+            info = youtube_media.list_caption_tracks(url, preferred_lang=preferred)
+            best = youtube_media.pick_best_track(info["tracks"], preferred)
+            if best:
+                return f"track:{best['kind']}:{best['lang']}"
+        except youtube_media.YtDlpError:
+            # No captions, or YouTube refused the server: fall through to
+            # transcription rather than failing the import.
+            pass
+    if _youtube_asr_ready(request.form.get("whisper_model"), language):
+        return "asr"
+    return ""
+
+
 def _import_youtube_video():
-    "Create a youtube book from the form data."
+    """
+    Create a youtube book from the form data.
+
+    The subtitle source is the form's youtube_subtitle_source:
+      auto                -- uploaded file, else the video's own captions,
+                             else speech recognition, else no subtitles
+      file                -- the uploaded SRT/VTT in srt_file
+      track:<kind>:<lang> -- one of the video's caption tracks
+      asr                 -- download the audio and transcribe it (the
+                             page then posts to /book/whisper/prepare)
+      none                -- create the book with no text at all
+
+    Only the "asr" outcome answers with an action for the page; every
+    other one either creates the book or reports why it could not.
+    """
     url = request.form.get("youtube_url", "").strip()
     tags = _parse_tagify_tags(request.form.get("youtube_tag", ""))
     language_id = request.form.get("language_id")
     srt_file = request.files.get("srt_file")
+    source = (request.form.get("youtube_subtitle_source") or "auto").strip()
 
     if youtube_video_id(url) is None:
-        flash(t("Please enter a valid YouTube video URL."), "notice")
-        return redirect("/book/import_webpage", 302)
+        return _import_form_failure(t("Please enter a valid YouTube video URL."))
 
-    if srt_file is None or srt_file.filename == "":
-        flash(t("Please upload an SRT or VTT subtitle file."), "notice")
-        return redirect("/book/import_webpage", 302)
+    language = None
+    if language_id:
+        try:
+            language = db.session.get(Language, int(language_id))
+        except (TypeError, ValueError):
+            language = None
+    if language is None:
+        return _import_form_failure(t("Please choose a language."))
 
-    try:
-        text, cues_json = parse_subtitle_file(
-            srt_file.filename,
-            srt_file.stream,
-        )
-    except Exception as e:  # pylint: disable=broad-except
-        msg = f"Could not parse subtitle file {srt_file.filename} (error: {str(e)})"
-        flash(msg, "notice")
-        return redirect("/book/import_webpage", 302)
+    has_file = bool(srt_file and srt_file.filename)
+    if source == "auto":
+        if has_file:
+            source = "file"
+        else:
+            source = _resolve_youtube_source(url, language)
+            if not source:
+                return _import_form_failure(
+                    t(
+                        "No subtitles are available for this video, and no "
+                        "transcription engine is installed. Install yt-dlp or "
+                        "speech-to-text under Settings, upload a subtitle file, "
+                        'or choose "No subtitles".'
+                    )
+                )
 
-    if text.strip() == "":
-        flash(t("The subtitle file contains no text."), "notice")
-        return redirect("/book/import_webpage", 302)
+    if source == "file":
+        if not has_file:
+            return _import_form_failure(
+                t("Please upload a subtitle file, or choose another subtitle source.")
+            )
+        try:
+            text, cues_json = parse_subtitle_file(srt_file.filename, srt_file.stream)
+        except Exception as e:  # pylint: disable=broad-except
+            return _import_form_failure(
+                t("Could not parse subtitle file")
+                + f" {srt_file.filename} (error: {str(e)})"
+            )
+    elif source.startswith("track:"):
+        parts = source.split(":", 2)
+        if len(parts) != 3:
+            return _import_form_failure(t("Please choose a subtitle source."))
+        _, kind, lang = parts
+        temppath = current_app.env_config.temppath
+        os.makedirs(temppath, exist_ok=True)
+        try:
+            content, ext = youtube_media.download_caption(url, kind, lang, temppath)
+            text, cues_json = parse_subtitle_content(content, ext=ext)
+        except youtube_media.YtDlpError as e:
+            return _import_form_failure(str(e))
+        except BookImportException as e:
+            return _import_form_failure(e.message)
+        except Exception as e:  # pylint: disable=broad-except
+            return _import_form_failure(
+                t("Could not read the video's subtitles") + f" (error: {str(e)})"
+            )
+    elif source == "asr":
+        if not _youtube_asr_ready(request.form.get("whisper_model"), language):
+            return _import_form_failure(
+                t(
+                    "The selected transcription engine is not installed on "
+                    "this server yet."
+                )
+            )
+        if not _form_post_is_xhr():
+            return _import_form_failure(
+                t(
+                    "Auto-transcription needs JavaScript; upload a subtitle file instead."
+                )
+            )
+        # The page now posts this same form to /book/whisper/prepare,
+        # which downloads the audio and queues the transcription.
+        return jsonify({"ok": True, "action": "transcribe"})
+    elif source == "none":
+        text, cues_json = "", None
+    else:
+        return _import_form_failure(t("Please choose a subtitle source."))
+
+    if source != "none" and not (text and text.strip()):
+        return _import_form_failure(t("The subtitle file contains no text."))
 
     b = Book()
-    b.language_id = int(language_id) if language_id else None
+    b.language_id = language.id
     b.title = BookService().youtube_title(url)
     b.source_uri = url
     b.text = text
@@ -526,9 +643,21 @@ def _import_youtube_video():
     try:
         book = svc.import_book(b, db.session)
     except BookImportException as e:
-        flash(e.message, "notice")
-        return redirect("/book/import_webpage", 302)
-    return redirect(f"/read/{book.id}/page/1", 302)
+        return _import_form_failure(e.message)
+
+    if source == "none":
+        # Nothing to read yet, so the reader is not the right landing
+        # page: the edit page is where a subtitle file or a
+        # re-transcription can be added.
+        flash(
+            t(
+                "Book created with no subtitles. Add a subtitle file or "
+                "re-transcribe it below."
+            ),
+            "notice",
+        )
+        return _import_form_success(book.id, target=f"/book/edit/{book.id}")
+    return _import_form_success(book.id)
 
 
 def _import_bilibili_video():
@@ -599,9 +728,9 @@ def _import_form_failure(message):
     return redirect("/book/import_webpage", 302)
 
 
-def _import_form_success(book_id):
+def _import_form_success(book_id, target=None):
     "Successful import: redirect target for plain posts, JSON for XHR."
-    target = f"/read/{book_id}/page/1"
+    target = target or f"/read/{book_id}/page/1"
     if _form_post_is_xhr():
         return jsonify({"ok": True, "redirect": target})
     return redirect(target, 302)

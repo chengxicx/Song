@@ -24,7 +24,7 @@ from werkzeug.datastructures import FileStorage
 from wtforms.validators import StopValidation
 
 from lute.db import db
-from lute.book import sensevoice, whisper_transcribe
+from lute.book import sensevoice, whisper_transcribe, youtube_media
 from lute.models.book import Book as DBBook
 from lute.models.repositories import BookRepository
 
@@ -1056,7 +1056,7 @@ def test_retranscribe_video_book_updates_in_place(app, app_context, client, engl
 
 
 def test_retranscribe_rejects_a_non_media_book(app, app_context, client, english):
-    "Only mp3 and video books can be re-transcribed."
+    "Only mp3, video and YouTube books can be re-transcribed."
     from lute.book.model import Book
     from lute.book.service import Service as BookService
 
@@ -1069,7 +1069,7 @@ def test_retranscribe_rejects_a_non_media_book(app, app_context, client, english
 
     resp = client.post(f"/book/whisper/retranscribe/{text_book.id}")
     assert resp.status_code == 400
-    assert "mp3 and video" in resp.get_json()["error"]
+    assert "mp3, video and YouTube" in resp.get_json()["error"]
 
 
 def test_video_edit_page_offers_retranscribe_button(app, app_context, client, english):
@@ -1139,9 +1139,10 @@ def test_import_page_video_form_offers_auto_transcribe(app, client, english):
     assert 'id="video_whisper_missing"' in body
     assert 'id="video_sensevoice_missing"' in body
     assert 'id="video_whisper_progress"' in body
-    # Both forms offer the model picker with SenseVoice available.
-    assert body.count('name="whisper_model"') == 2
-    assert body.count('<option value="sensevoice"') == 2
+    # The mp3, video and YouTube forms all offer the model picker with
+    # SenseVoice available.
+    assert body.count('name="whisper_model"') == 3
+    assert body.count('<option value="sensevoice"') == 3
 
 
 def test_apply_reference_text_replaces_the_words_and_keeps_the_timing():
@@ -1282,3 +1283,123 @@ def test_import_page_inline_js_parses(app, client, tmp_path):
             check=False,
         )
         assert proc.returncode == 0, f"inline script {index} failed: {proc.stderr}"
+
+
+# ---------------------------------------------------------------------
+# YouTube: the ASR fallback for a video with no captions
+# ---------------------------------------------------------------------
+
+YOUTUBE_URL = "https://www.youtube.com/watch?v=J7BXhKSqH6o"
+
+
+def test_prepare_youtube_downloads_audio_and_creates_a_youtube_book(
+    app, app_context, client, english
+):
+    "import_type=youtube: yt-dlp audio in, youtube book out, no media attached."
+    tempdir = app.env_config.temppath
+
+    def _fake_download(video_url, dest_dir, max_bytes):
+        assert video_url == YOUTUBE_URL
+        name = "youtube_testaudio.m4a"
+        with open(os.path.join(dest_dir, name), "wb") as f:
+            f.write(b"fake audio bytes")
+        return name
+
+    def _fake_cues(audio_path, lang_code, model_size, progress_cb=None):
+        assert lang_code == "en"
+        return "Hello there.", json.dumps(
+            [{"start": 0.0, "end": 1.0, "text": "Hello there."}]
+        )
+
+    with patch.object(
+        whisper_transcribe, "whisper_status", return_value={"installed": True}
+    ), patch.object(
+        youtube_media, "download_audio", side_effect=_fake_download
+    ), patch.object(
+        whisper_transcribe, "transcribe_to_cues", side_effect=_fake_cues
+    ), patch.object(
+        whisper_transcribe.BookService, "youtube_title", return_value="YT Book"
+    ):
+        resp = client.post(
+            "/book/whisper/prepare",
+            data={
+                "language_id": str(english.id),
+                "whisper_model": "small",
+                "import_type": "youtube",
+                "youtube_url": YOUTUBE_URL,
+                "youtube_tag": "yt",
+            },
+            content_type="multipart/form-data",
+        )
+        assert resp.status_code == 200
+        status = _wait_for_terminal(resp.get_json()["task_id"])
+
+    assert status["state"] == "finished", status
+    book = BookRepository(db.session).find(status["book_id"])
+    assert book.book_type == "youtube"
+    assert book.title == "YT Book"
+    assert book.source_uri == YOUTUBE_URL
+    assert book.audio_filename is None, "the video plays from the YouTube iframe"
+    assert book.media_url is None
+    assert book.cues and book.cues[0]["text"] == "Hello there."
+    assert [
+        f for f in os.listdir(tempdir) if f.startswith("youtube_")
+    ] == [], "the transcription audio is disposable"
+
+
+def test_prepare_youtube_rejects_a_bad_url(app, app_context, client, english):
+    with patch.object(
+        whisper_transcribe, "whisper_status", return_value={"installed": True}
+    ):
+        resp = client.post(
+            "/book/whisper/prepare",
+            data={
+                "language_id": str(english.id),
+                "import_type": "youtube",
+                "youtube_url": "https://example.com/not-youtube",
+            },
+        )
+    assert resp.status_code == 400
+    assert "YouTube" in resp.get_json()["error"]
+
+
+def test_retranscribe_accepts_a_youtube_book(app, app_context, client, english):
+    "A youtube book can be re-transcribed: the audio comes from the URL."
+    from lute.book.model import Book
+
+    b = Book()
+    b.language_id = english.id
+    b.title = "YT Retranscribe"
+    b.text = "Hello."
+    b.book_type = "youtube"
+    b.srt_data = json.dumps([{"start": 0.0, "end": 1.0, "text": "Hello."}])
+    b.source_uri = YOUTUBE_URL
+    dbbook = whisper_transcribe.BookService().import_book(b, db.session)
+
+    def _fake_download(video_url, dest_dir, max_bytes):
+        name = "youtube_retranscribe.m4a"
+        with open(os.path.join(dest_dir, name), "wb") as f:
+            f.write(b"fake")
+        return name
+
+    def _fake_cues(audio_path, lang_code, model_size, progress_cb=None):
+        return "Hello again.", json.dumps(
+            [{"start": 0.0, "end": 1.0, "text": "Hello again."}]
+        )
+
+    with patch.object(
+        whisper_transcribe, "whisper_status", return_value={"installed": True}
+    ), patch.object(
+        youtube_media, "download_audio", side_effect=_fake_download
+    ), patch.object(
+        whisper_transcribe, "transcribe_to_cues", side_effect=_fake_cues
+    ):
+        resp = client.post(f"/book/whisper/retranscribe/{dbbook.id}", data={})
+        assert resp.status_code == 200
+        status = _wait_for_terminal(resp.get_json()["task_id"])
+
+    assert status["state"] == "finished", status
+    # The task committed in its own session; drop this one's cached copy.
+    db.session.expire_all()
+    book = BookRepository(db.session).find(dbbook.id)
+    assert book.cues[0]["text"] == "Hello again."

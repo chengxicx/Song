@@ -7,6 +7,7 @@ import io
 import json
 from unittest.mock import patch
 from lute.db import db
+from lute.book import sensevoice, whisper_transcribe, youtube_media
 from lute.book.service import (
     youtube_video_id,
     parse_subtitle_file,
@@ -1015,3 +1016,285 @@ def test_edit_book_updates_cues_from_srt_text(app, app_context, english, client)
     assert book.cues[1]["text"] == "This text was edited."
     assert book.cues[2]["text"] == "Brand new line."
     assert book.cues[2]["start"] == 10.0
+
+
+# ---------------------------------------------------------------------
+# Subtitle sources: uploaded file / caption track / speech / none
+# ---------------------------------------------------------------------
+
+YOUTUBE_URL = "https://www.youtube.com/watch?v=J7BXhKSqH6o"
+XHR = {"X-Requested-With": "XMLHttpRequest"}
+
+
+def _post_youtube(client, english, source, **extra):
+    data = {
+        "import_type": "youtube",
+        "youtube_url": YOUTUBE_URL,
+        "language_id": str(english.id),
+        "youtube_subtitle_source": source,
+    }
+    data.update(extra)
+    return client.post(
+        "/book/import_webpage",
+        data=data,
+        content_type="multipart/form-data",
+        follow_redirects=False,
+    )
+
+
+def test_import_form_renders_subtitle_source_picker(app, app_context, english, client):
+    "The youtube form offers the source picker, a unique file id and the engine."
+    content = client.get("/book/import_webpage").get_data(as_text=True)
+    assert 'id="youtube_subtitle_source"' in content
+    assert 'name="youtube_subtitle_source"' in content
+    assert 'value="track:' not in content, "tracks are injected by JS"
+    assert 'id="youtube_srt_file"' in content
+    assert 'id="youtube_whisper_model"' in content
+    assert 'id="youtube_tracks_hint"' in content
+
+
+def test_import_youtube_from_a_caption_track(app, app_context, english, client):
+    "Picking a track downloads it and cleans YouTube's VTT markup."
+    vtt = (
+        "WEBVTT\n\n"
+        "00:00:01.000 --> 00:00:02.000\n"
+        "<c>Hello</c> &amp; welcome\n\n"
+        "00:00:02.000 --> 00:00:03.000\n"
+        "<c>Hello</c> &amp; welcome\n"
+    )
+    with patch.object(
+        BookService, "youtube_title", return_value="Track Book"
+    ), patch.object(youtube_media, "download_caption", return_value=(vtt, ".vtt")):
+        resp = _post_youtube(client, english, "track:manual:en")
+
+    assert resp.status_code == 302
+    book = BookRepository(db.session).find_by_title("Track Book", english.id)
+    assert book is not None
+    assert book.book_type == "youtube"
+    # The repeated rolling cue is dropped, and the markup is gone.
+    assert len(book.cues) == 1
+    assert book.cues[0]["text"] == "Hello & welcome"
+
+
+def test_import_youtube_without_subtitles_lands_on_the_edit_page(
+    app, app_context, english, client
+):
+    "Choosing 'no subtitles' creates a readable book with one empty page."
+    with patch.object(BookService, "youtube_title", return_value="No Subs Book"):
+        resp = _post_youtube(client, english, "none")
+
+    assert resp.status_code == 302
+    book = BookRepository(db.session).find_by_title("No Subs Book", english.id)
+    assert book is not None
+    assert resp.headers["Location"] == f"/book/edit/{book.id}"
+    assert len(book.texts) == 1, "one empty page keeps the reader usable"
+    assert book.texts[0].text == ""
+    assert book.cues == []
+
+    # The reader must still open (the video plays; there is just no text).
+    page = client.get(f"/read/{book.id}/page/1")
+    assert page.status_code == 200
+    assert "yt-player-container" in page.get_data(as_text=True)
+
+
+def test_import_youtube_auto_without_any_source_reports_an_error(
+    app, app_context, english, client
+):
+    "Auto with no captions and no engine must not silently create an empty book."
+    with patch.object(
+        youtube_media,
+        "youtube_status",
+        return_value={"installed": False, "missing": ["yt_dlp"]},
+    ), patch.object(
+        whisper_transcribe,
+        "whisper_status",
+        return_value={"installed": False, "missing": []},
+    ), patch.object(
+        sensevoice, "installed", return_value=False
+    ):
+        resp = _post_youtube(client, english, "auto")
+
+    assert resp.status_code == 302, "plain posts fall back to a flash+redirect"
+    assert (
+        BookRepository(db.session).find_by_title("Route YouTube Book", english.id)
+        is None
+    )
+
+
+def test_import_youtube_auto_without_any_source_reports_json_to_xhr(
+    app, app_context, english, client
+):
+    "The import page's XHR post gets the reason inline."
+    with patch.object(
+        youtube_media,
+        "youtube_status",
+        return_value={"installed": False, "missing": ["yt_dlp"]},
+    ), patch.object(
+        whisper_transcribe,
+        "whisper_status",
+        return_value={"installed": False, "missing": []},
+    ), patch.object(
+        sensevoice, "installed", return_value=False
+    ):
+        resp = client.post(
+            "/book/import_webpage",
+            data={
+                "import_type": "youtube",
+                "youtube_url": YOUTUBE_URL,
+                "language_id": str(english.id),
+                "youtube_subtitle_source": "auto",
+            },
+            content_type="multipart/form-data",
+            headers=XHR,
+            follow_redirects=False,
+        )
+
+    assert resp.status_code == 400
+    assert "No subtitles are available" in resp.get_json()["error"]
+
+
+def test_import_youtube_asr_hands_off_to_the_transcription_queue(
+    app, app_context, english, client
+):
+    "The asr source answers with the action the page then posts to /whisper/prepare."
+    with patch("lute.book.routes._youtube_asr_ready", return_value=True):
+        resp = client.post(
+            "/book/import_webpage",
+            data={
+                "import_type": "youtube",
+                "youtube_url": YOUTUBE_URL,
+                "language_id": str(english.id),
+                "youtube_subtitle_source": "asr",
+                "whisper_model": "small",
+            },
+            content_type="multipart/form-data",
+            headers=XHR,
+            follow_redirects=False,
+        )
+
+    assert resp.status_code == 200
+    assert resp.get_json() == {"ok": True, "action": "transcribe"}
+
+
+def test_import_youtube_requires_a_language(app, app_context, english, client):
+    "A missing language is rejected before any book is built."
+    with patch.object(BookService, "youtube_title", return_value="Never"):
+        resp = client.post(
+            "/book/import_webpage",
+            data={
+                "import_type": "youtube",
+                "youtube_url": YOUTUBE_URL,
+                "youtube_subtitle_source": "none",
+            },
+            content_type="multipart/form-data",
+            headers=XHR,
+            follow_redirects=False,
+        )
+    assert resp.status_code == 400
+    assert "language" in resp.get_json()["error"].lower()
+
+
+# ---------------------------------------------------------------------
+# /book/youtube endpoints
+# ---------------------------------------------------------------------
+
+
+def test_caption_tracks_endpoint_returns_tracks(app, app_context, english, client):
+    track = {"key": "manual:en", "lang": "en", "kind": "manual", "name": "English"}
+    with patch.object(
+        youtube_media, "youtube_status", return_value={"installed": True, "missing": []}
+    ), patch.object(
+        youtube_media,
+        "list_caption_tracks",
+        return_value={"title": "A video", "tracks": [track]},
+    ):
+        resp = client.get(
+            f"/book/youtube/caption_tracks?url={YOUTUBE_URL}&language_id={english.id}"
+        )
+
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["ok"] is True
+    assert data["title"] == "A video"
+    assert data["tracks"] == [track]
+    assert "transcribe_ready" in data
+
+
+def test_caption_tracks_endpoint_rejects_a_bad_url(client):
+    resp = client.get("/book/youtube/caption_tracks?url=nope")
+    assert resp.status_code == 400
+    assert resp.get_json()["ok"] is False
+
+
+def test_caption_tracks_endpoint_when_ytdlp_is_missing(client):
+    "No yt-dlp: answer installed=false so the page shows the install button."
+    with patch.object(
+        youtube_media,
+        "youtube_status",
+        return_value={"installed": False, "missing": ["yt_dlp"]},
+    ):
+        resp = client.get(f"/book/youtube/caption_tracks?url={YOUTUBE_URL}")
+    data = resp.get_json()
+    assert data["installed"] is False
+    assert data["tracks"] == []
+
+
+def test_caption_tracks_endpoint_reports_a_bot_check(client):
+    with patch.object(
+        youtube_media, "youtube_status", return_value={"installed": True, "missing": []}
+    ), patch.object(
+        youtube_media,
+        "list_caption_tracks",
+        side_effect=youtube_media.YoutubeBlockedError("blocked by YouTube"),
+    ):
+        resp = client.get(f"/book/youtube/caption_tracks?url={YOUTUBE_URL}")
+    assert resp.status_code == 400
+    assert resp.get_json()["code"] == "blocked"
+
+
+def test_youtube_available_and_install_endpoints(client):
+    with patch.object(
+        youtube_media, "youtube_status", return_value={"installed": True, "missing": []}
+    ):
+        assert client.get("/book/youtube/available").get_json()["installed"] is True
+
+    with patch.object(
+        youtube_media, "install_ytdlp", return_value=(True, "Installed yt-dlp.")
+    ):
+        data = client.post("/book/youtube/install").get_json()
+    assert data["ok"] is True
+    assert data["message"] == "Installed yt-dlp."
+
+
+# ---------------------------------------------------------------------
+# Editing a book that has no subtitles yet
+# ---------------------------------------------------------------------
+
+
+def test_edit_page_of_a_book_without_subtitles_can_save_metadata(
+    app, app_context, english, client
+):
+    with patch.object(BookService, "youtube_title", return_value="No Subs Book"):
+        _post_youtube(client, english, "none")
+    book = BookRepository(db.session).find_by_title("No Subs Book", english.id)
+
+    content = client.get(f"/book/edit/{book.id}").get_data(as_text=True)
+    assert "No subtitles yet" in content
+
+    resp = client.post(
+        f"/book/edit/{book.id}",
+        data={
+            "title": "Renamed Book",
+            "text": "",
+            "split_by": "paragraphs",
+            "threshold_page_tokens": "250",
+            "source_uri": YOUTUBE_URL,
+            "book_tags": "[]",
+            "book_type": "youtube",
+        },
+        follow_redirects=False,
+    )
+    assert resp.status_code == 302, "metadata-only save succeeds"
+
+    repo = BookRepository(db.session)
+    assert repo.find(book.id).title == "Renamed Book"

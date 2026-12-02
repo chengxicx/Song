@@ -16,8 +16,10 @@ from flask import Blueprint, current_app, jsonify, request
 from lute.book.service import (
     BookImportException,
     MEDIA_LOCAL_MAX_BYTES,
+    Service as BookService,
     _url_content_length,
     download_url_to_file,
+    youtube_video_id,
 )
 from lute.book.forms import (
     ALLOWED_AUDIO_EXTENSIONS,
@@ -25,7 +27,7 @@ from lute.book.forms import (
     AUDIO_VALIDATION_MSG,
     VIDEO_VALIDATION_MSG,
 )
-from lute.book import whisper_transcribe
+from lute.book import whisper_transcribe, youtube_media
 from lute.book.routes import _find_book, _parse_tagify_tags
 from lute.db import db
 from lute.models.language import Language
@@ -109,6 +111,20 @@ TRANSCRIBE_IMPORT_TYPES = {
         "source_label": "video",
         "fallback_title": "Online video",
     },
+    "youtube": {
+        # A YouTube video has no upload field: yt-dlp fetches the audio
+        # from the URL.  "file" names a field the form never sends, so
+        # the shared media handling stays out of the way.
+        "file": "youtube_media_file",
+        "url": "youtube_url",
+        "title": "youtube_title",
+        "tag": "youtube_tag",
+        "source_text": "youtube_source_text",
+        "extensions": [],
+        "extension_error": "",
+        "source_label": "video",
+        "fallback_title": "YouTube video",
+    },
 }
 
 # Book types that may be re-transcribed from the edit page.
@@ -161,7 +177,7 @@ def whisper_prepare():
 
     import_type = (request.form.get("import_type") or "mp3").strip()
     spec = _transcribe_import_spec(import_type)
-    book_type = "video" if import_type == "video" else "mp3"
+    book_type = {"video": "video", "youtube": "youtube"}.get(import_type, "mp3")
 
     media_file = request.files.get(spec["file"])
     media_url_in = (request.form.get(spec["url"]) or "").strip()
@@ -189,7 +205,26 @@ def whisper_prepare():
     source_uri = None
     title = (request.form.get(spec["title"]) or "").strip()
 
-    if media_file and media_file.filename:
+    if import_type == "youtube":
+        # YouTube has no direct media URL: yt-dlp resolves the video's
+        # audio-only stream into a temp file.  The book itself never
+        # stores that audio -- the reader plays the YouTube iframe -- so
+        # media_url stays None and the task drops the temp file.
+        if youtube_video_id(media_url_in) is None:
+            return jsonify({"error": t("Please enter a valid YouTube video URL.")}), 400
+        if not title:
+            title = BookService().youtube_title(media_url_in)
+        try:
+            fname = youtube_media.download_audio(
+                media_url_in,
+                temppath,
+                max_bytes=whisper_transcribe.WHISPER_MAX_DOWNLOAD_BYTES,
+            )
+        except youtube_media.YtDlpError as e:
+            return jsonify({"error": str(e)}), 400
+        audio_temp_path = os.path.join(temppath, fname)
+        source_uri = media_url_in
+    elif media_file and media_file.filename:
         fname = (media_file.filename or "").lower()
         ext = os.path.splitext(fname)[1].lstrip(".")
         if ext not in spec["extensions"]:
@@ -283,7 +318,9 @@ def whisper_retranscribe(bookid):
         return jsonify({"error": t("Book not found.")}), 404
     if (dbbook.book_type or "") not in RETRANSCRIBE_BOOK_TYPES:
         return (
-            jsonify({"error": t("Only mp3 and video books can be re-transcribed.")}),
+            jsonify(
+                {"error": t("Only mp3, video and YouTube books can be re-transcribed.")}
+            ),
             400,
         )
 
@@ -314,6 +351,19 @@ def whisper_retranscribe(bookid):
                 jsonify({"error": t("The book's media file is missing on disk.")}),
                 400,
             )
+    elif (dbbook.book_type or "") == "youtube" and dbbook.source_uri:
+        # A YouTube book stores no media: fetch a disposable audio copy
+        # from the video URL for the recognizer.
+        try:
+            fname = youtube_media.download_audio(
+                dbbook.source_uri,
+                temppath,
+                max_bytes=whisper_transcribe.WHISPER_MAX_DOWNLOAD_BYTES,
+            )
+        except youtube_media.YtDlpError as e:
+            return jsonify({"error": str(e)}), 400
+        audio_path = os.path.join(temppath, fname)
+        temp_audio = True
     elif dbbook.media_url:
         # Transcription needs a local file: stream a disposable copy.
         try:

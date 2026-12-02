@@ -8,11 +8,14 @@ server must ignore such uploads itself.
 """
 
 import io
+import json
 
+import pytest
 from werkzeug.datastructures import FileStorage
 
 from lute.book.forms import EditBookForm
 from lute.book.model import Book
+from lute.book.service import BookImportException
 
 SRT_TEXT = "\n".join(
     [
@@ -88,3 +91,53 @@ def test_type_change_away_from_subtitles_clears_srt(app, english):
     assert b.book_type == "", "type switched to Text"
     assert b.srt_data is None
     assert b.video_current_pos is None
+
+
+def _youtube_book(english, srt_data=None):
+    b = Book()
+    b.language_id = english.id
+    b.book_type = "youtube"
+    b.text = ""
+    b.srt_data = srt_data
+    return b
+
+
+def test_youtube_book_without_subtitles_can_save_metadata(app, english):
+    "A book imported with no subtitles must still accept a title/tag edit."
+    b = _youtube_book(english)
+    with app.test_request_context(
+        method="POST", data={"title": "Renamed", "text": "", "book_type": "youtube"}
+    ):
+        form = EditBookForm(obj=b)
+    form.populate_obj(b)
+
+    assert b.title == "Renamed"
+    assert b.text == ""
+    assert b.srt_data is None
+
+
+def test_youtube_book_with_cues_still_requires_srt_text(app, english):
+    "Once a book has cues, an empty text field is still an error."
+    b = _youtube_book(
+        english, srt_data=json.dumps([{"start": 0.0, "end": 1.0, "text": "Hi."}])
+    )
+    with app.test_request_context(
+        method="POST", data={"title": "B", "text": "", "book_type": "youtube"}
+    ):
+        form = EditBookForm(obj=b)
+
+    with pytest.raises(BookImportException):
+        form.populate_obj(b)
+
+
+def test_mp3_book_without_subtitles_is_still_an_error(app, english):
+    "The relaxation is YouTube-only: mp3 still needs its subtitle text."
+    b = _youtube_book(english)
+    b.book_type = "mp3"
+    with app.test_request_context(
+        method="POST", data={"title": "B", "text": "", "book_type": "mp3"}
+    ):
+        form = EditBookForm(obj=b)
+
+    with pytest.raises(BookImportException):
+        form.populate_obj(b)

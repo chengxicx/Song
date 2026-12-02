@@ -70,6 +70,14 @@
   }
   .ictrl { min-width: 0; } /* allow children to shrink and avoid overflow */
 
+  /* YouTube subtitle-source hint, scoped to its own form: a bare class
+     would lose to the shared .ictrl rules above. */
+  #youtube-form .yt-source-hint {
+    margin-top: .35rem; font-size: .82rem; line-height: 1.4;
+    color: var(--font-color, #666); opacity: .8;
+  }
+  #youtube-form #youtube_ytdlp_install { margin-left: .5rem; }
+
   .ictrl select, .ictrl input[type=text], .ictrl input[type=url] {
     width: 100%; box-sizing: border-box; font-size: .92rem;
     color-scheme: light dark;
@@ -171,7 +179,7 @@
 </form>
 
 <form id="youtube-form" class="import-form" action="/book/import_webpage" method="post" enctype="multipart/form-data" style="display: none;">
-  <p class="import-desc">{{ t('Import a YouTube video with its subtitle (SRT / VTT). The subtitles become the book text so you can look up words while the video plays.') }}</p>
+  <p class="import-desc">{{ t("Import a YouTube video: its subtitles become the book text so you can look up words while the video plays. Use the video's own captions, generate them by speech recognition, or upload a subtitle file.") }}</p>
   <div class="iform">
     <div class="irow">
       <label class="ilbl" for="youtube-language">{{ t('Language') }}</label>
@@ -190,9 +198,48 @@
       </div>
     </div>
     <div class="irow">
-      <label class="ilbl" for="srt_file">{{ t('Subtitles') }}</label>
+      <label class="ilbl" for="youtube_subtitle_source">{{ t('Subtitles') }}</label>
       <div class="ictrl">
-        <input type="file" id="srt_file" name="srt_file" accept=".srt,.vtt">
+        <select id="youtube_subtitle_source" name="youtube_subtitle_source">
+          <option value="auto" selected>{{ t("Automatic (uploaded file, then the video's captions, then speech recognition)") }}</option>
+          <option value="file">{{ t('Uploaded subtitle file (below)') }}</option>
+          <option value="asr">{{ t('Speech recognition (auto-transcribe the audio)') }}</option>
+          <option value="none">{{ t('No subtitles (create the book anyway)') }}</option>
+        </select>
+        <div class="yt-source-hint" id="youtube_tracks_hint">{{ t('Enter a video URL to load its caption tracks.') }}</div>
+      </div>
+    </div>
+    <div class="irow">
+      <label class="ilbl" for="youtube_srt_file">{{ t('Subtitle file') }}</label>
+      <div class="ictrl">
+        <input type="file" id="youtube_srt_file" name="srt_file" accept=".srt,.vtt">
+      </div>
+    </div>
+    <div class="irow" id="youtube_whisper_row" style="display: none;">
+      <label class="ilbl" for="youtube_whisper_model">{{ t('model') }}</label>
+      <div class="ictrl">
+        <select id="youtube_whisper_model" name="whisper_model" title="{{ t('Transcription engine: SenseVoice is fastest for Chinese, Cantonese, English, Japanese and Korean; whisper covers every other language (base = fastest, medium = most accurate). The model downloads automatically on the first transcription.') }}">
+          <option value="sensevoice" {% if sensevoice_default %}selected{% endif %}>{{ t('SenseVoice (zh / yue / en / ja / ko · fastest)') }}</option>
+          <option value="base">{{ t('whisper base (fastest)') }}</option>
+          <option value="small" {% if not sensevoice_default %}selected{% endif %}>{{ t('whisper small (recommended)') }}</option>
+          <option value="medium">{{ t('whisper medium (most accurate)') }}</option>
+        </select>
+      </div>
+    </div>
+    <div class="irow" id="youtube_panel_row" style="display: none;">
+      <label class="ilbl"></label>
+      <div class="ictrl">
+        <span id="youtube_ytdlp_missing" style="display: none;">
+          {{ t("yt-dlp isn't installed on this server yet — install it to fetch YouTube captions and audio.") }}
+          <button type="button" id="youtube_ytdlp_install" class="btn btn-secondary">{{ t('Install yt-dlp') }}</button>
+        </span>
+        <span id="youtube_whisper_missing" style="display: none;">
+          {{ t("Speech recognition isn't installed on this server yet — set it up under <a href='/settings'>Settings → Speech-to-text (auto-subtitles)</a>.") }}
+        </span>
+        <span id="youtube_progress" style="display: none;">
+          <span id="youtube_status_text" class="import-status-text"></span>
+          <div class="import-progress-track"><div class="import-progress-bar" id="youtube_progress_bar"></div></div>
+        </span>
       </div>
     </div>
     <div class="irow">
@@ -1260,6 +1307,209 @@
         videoWhisper.show('progress');
         startPlainMediaImport(videoForm, $('#video-import'), $('#video_panel'));
       }
+    });
+
+    // --- YouTube: caption-track discovery, source picker, ASR fallback. ---
+    // The form posts to /book/import_webpage like the media forms, but
+    // the server may answer {"action":"transcribe"}: that means the
+    // subtitles have to be generated, and the same form is then posted
+    // to /book/whisper/prepare (which downloads the audio with yt-dlp).
+    const youtubeUi = {
+      progressBar: $('#youtube_progress_bar'),
+      statusText: $('#youtube_status_text'),
+      btn: $('#youtube-import'),
+    };
+    let youtubeTracks = [];
+    let youtubeTrackTimer = null;
+    let youtubeTranscribeReady = null;
+
+    const youtubeHint = function (text, color) {
+      $('#youtube_tracks_hint').text(text || '').css('color', color || '');
+    };
+
+    const youtubeFail = function (msg) {
+      $('#youtube_panel_row').show();
+      $('#youtube_progress').show();
+      youtubeUi.progressBar.css('width', '0%');
+      youtubeUi.statusText.text(msg).css('color', 'red');
+      youtubeUi.btn.prop('disabled', false);
+    };
+
+    const youtubeSource = function () {
+      return $('#youtube_subtitle_source').val() || 'auto';
+    };
+
+    const refreshYoutubeRows = function () {
+      const asr = youtubeSource() === 'asr';
+      $('#youtube_whisper_row').toggle(asr);
+      if (asr && youtubeTranscribeReady === false) {
+        $('#youtube_panel_row').show();
+        $('#youtube_whisper_missing').show();
+      } else {
+        $('#youtube_whisper_missing').hide();
+      }
+    };
+
+    const fillYoutubeTracks = function (data) {
+      const sel = $('#youtube_subtitle_source');
+      sel.find('option.yt-track-option').remove();
+      youtubeTracks = data.tracks || [];
+      youtubeTranscribeReady = data.transcribe_ready !== false;
+      youtubeTracks.forEach(function (tr) {
+        const label = tr.name + (tr.kind === 'asr' ? ' — ' + I18N.t('auto-generated') : '');
+        $('<option class="yt-track-option"></option>')
+          .attr('value', 'track:' + tr.kind + ':' + tr.lang)
+          .text(label)
+          .insertBefore(sel.find('option[value="asr"]'));
+      });
+      if (youtubeTracks.length) {
+        youtubeHint(I18N.t('Found') + ' ' + youtubeTracks.length + ' ' + I18N.t('caption track(s).'));
+        if (sel.val() === 'auto') {
+          sel.val('track:' + youtubeTracks[0].kind + ':' + youtubeTracks[0].lang);
+        }
+      } else {
+        youtubeHint(I18N.t('No captions found for this video.'));
+        if (sel.val() === 'auto') {
+          sel.val(youtubeTranscribeReady ? 'asr' : 'none');
+        }
+      }
+      refreshYoutubeRows();
+    };
+
+    const loadYoutubeTracks = function () {
+      const url = ($('#youtube_url').val() || '').trim();
+      if (!/^https?:\/\//i.test(url)) { return; }
+      $('#youtube_panel_row').show();
+      $('#youtube_ytdlp_missing').hide();
+      youtubeHint(I18N.t('Loading captions…'));
+      const q = '/book/youtube/caption_tracks?url=' + encodeURIComponent(url)
+        + '&language_id=' + encodeURIComponent($('#youtube-language').val() || '');
+      fetch(q)
+        .then(r => r.json())
+        .then(function (data) {
+          if (data.installed === false) {
+            $('#youtube_ytdlp_missing').show();
+            youtubeHint('');
+            return;
+          }
+          if (data.ok === false) {
+            youtubeHint(data.error || I18N.t('Could not load captions.'), 'red');
+            fillYoutubeTracks({ tracks: [], transcribe_ready: data.transcribe_ready });
+            return;
+          }
+          fillYoutubeTracks(data);
+        })
+        .catch(function () {
+          youtubeHint(I18N.t('Could not load captions.'), 'red');
+        });
+    };
+
+    $('#youtube_url').on('input change', function () {
+      clearTimeout(youtubeTrackTimer);
+      youtubeTrackTimer = setTimeout(loadYoutubeTracks, 600);
+    });
+    $('#youtube_url').on('blur', function () {
+      clearTimeout(youtubeTrackTimer);
+      loadYoutubeTracks();
+    });
+    $('#youtube-language').on('change', function () {
+      if (youtubeTracks.length) { loadYoutubeTracks(); }
+    });
+    $('#youtube_subtitle_source').on('change', refreshYoutubeRows);
+    $('#youtube_srt_file').on('change', function () {
+      const sel = $('#youtube_subtitle_source');
+      if (this.files && this.files.length) { sel.val('file'); }
+      else if (sel.val() === 'file') { sel.val('auto'); }
+      refreshYoutubeRows();
+    });
+    $('#youtube_ytdlp_install').on('click', function () {
+      const btn = $(this).prop('disabled', true);
+      youtubeHint(I18N.t('Installing yt-dlp…'));
+      fetch('/book/youtube/install', { method: 'POST' })
+        .then(r => r.json())
+        .then(function (data) {
+          if (!data.ok) {
+            youtubeHint(data.message || I18N.t('Install failed.'), 'red');
+            return;
+          }
+          youtubeHint(I18N.t('Installed yt-dlp.'), 'green');
+          loadYoutubeTracks();
+        })
+        .catch(function () { youtubeHint(I18N.t('Install failed.'), 'red'); })
+        .finally(function () { btn.prop('disabled', false); });
+    });
+
+    const startYoutubeTranscribe = function () {
+      youtubeUi.btn.prop('disabled', true);
+      $('#youtube_progress').show();
+      youtubeUi.progressBar.css('width', '0%');
+      youtubeUi.statusText.text(I18N.t('Downloading the audio…')).css('color', '');
+      postFormUpload(youtubeForm[0], '/book/whisper/prepare', {
+        onUpload: p => {
+          youtubeUi.progressBar.css('width', p + '%');
+          youtubeUi.statusText.text(I18N.t('Uploading…') + ' ' + p + '%').css('color', '');
+        },
+        onSuccess: data => {
+          if (!data.task_id) {
+            youtubeFail(data.error || I18N.t('Could not start the transcription.'));
+            return;
+          }
+          youtubeUi.progressBar.css('width', '95%');
+          youtubeUi.statusText.text(I18N.t('Queued…')).css('color', '');
+          pollWhisperTask(data.task_id, youtubeUi);
+        },
+        onError: youtubeFail,
+      });
+    };
+
+    youtubeForm.on('submit', function (e) {
+      e.preventDefault();
+      const url = ($('#youtube_url').val() || '').trim();
+      if (!/^https?:\/\//i.test(url)) {
+        youtubeHint(I18N.t('Please enter a video URL.'), 'red');
+        return;
+      }
+      const langVal = $('#youtube-language').val();
+      if (!langVal || langVal === '0') {
+        youtubeHint(I18N.t('Please choose a language.'), 'red');
+        return;
+      }
+      const source = youtubeSource();
+      const fileInput = document.getElementById('youtube_srt_file');
+      const hasFile = !!(fileInput.files && fileInput.files.length);
+      if (source === 'file' && !hasFile) {
+        youtubeFail(I18N.t('Please upload a subtitle file, or choose another subtitle source.'));
+        return;
+      }
+      if (source === 'asr' && youtubeTranscribeReady === false) {
+        youtubeFail(engineNotReadyMsg());
+        return;
+      }
+      youtubeUi.btn.prop('disabled', true);
+      $('#youtube_panel_row').show();
+      $('#youtube_progress').show();
+      youtubeUi.progressBar.css('width', '0%');
+      youtubeUi.statusText.text(I18N.t('Uploading…') + ' 0%').css('color', '');
+      postFormUpload(youtubeForm[0], '/book/import_webpage', {
+        onUpload: p => {
+          youtubeUi.progressBar.css('width', p + '%');
+          youtubeUi.statusText.text(I18N.t('Uploading…') + ' ' + p + '%').css('color', '');
+        },
+        onSuccess: data => {
+          if (data.action === 'transcribe') {
+            startYoutubeTranscribe();
+            return;
+          }
+          if (!data.redirect) {
+            youtubeFail(I18N.t('Import failed.'));
+            return;
+          }
+          youtubeUi.progressBar.css('width', '100%');
+          youtubeUi.statusText.text(I18N.t('Done! Opening the book…')).css('color', 'green');
+          window.location.href = data.redirect;
+        },
+        onError: youtubeFail,
+      });
     });
 
     // Manga archives can be large; same XHR upload progress as the media forms.

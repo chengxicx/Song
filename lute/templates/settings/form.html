@@ -615,6 +615,28 @@
     {% if can_manage_server %}
     <tr>
       <td>
+        <h2>{{ t('YouTube captions (yt-dlp)') }}</h2>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        {{ t("Fetches a YouTube video's own caption tracks, and its audio when the video has no captions and has to be transcribed.  Installed on demand from the YouTube import form.") }}
+      </td>
+      <td>
+        <div id="ytdlp_settings_status">{{ t('Checking…') }}</div>
+        <div id="ytdlp_settings_install_wrap" style="display: none; margin-top: 8px;">
+          <button id="ytdlp_settings_install" class="btn btn-secondary" onclick="ytdlpInstall(); return false;">
+            {{ t('Install yt-dlp') }}
+          </button>
+        </div>
+        <div id="ytdlp_settings_msg" style="margin-top: 6px;"></div>
+      </td>
+    </tr>
+    {% endif %}
+
+    {% if can_manage_server %}
+    <tr>
+      <td>
         <h2>{{ t('Local dictionaries (MDX)') }}</h2>
       </td>
     </tr>
@@ -1092,6 +1114,44 @@
 
   document.addEventListener('DOMContentLoaded', whisperRefresh);
   {% endif %}
+
+  // --- YouTube captions (yt-dlp) management. ---
+  function ytdlpMsg(text, ok) {
+    const el = document.getElementById('ytdlp_settings_msg');
+    if (!el) return;
+    el.textContent = text;
+    el.style.color = ok ? 'green' : 'red';
+  }
+
+  function ytdlpRefresh() {
+    const statusEl = document.getElementById('ytdlp_settings_status');
+    if (!statusEl) return;
+    fetch('/book/youtube/available')
+      .then(r => r.json())
+      .then(d => {
+        const installWrap = document.getElementById('ytdlp_settings_install_wrap');
+        let text = d.installed ? I18N.t('yt-dlp is installed.') : I18N.t('yt-dlp is not installed.');
+        if (d.installed && !d.ffmpeg) {
+          text += ' ' + I18N.t('(ffmpeg was not found — not needed for captions or audio-only downloads.)');
+        }
+        statusEl.textContent = text;
+        installWrap.style.display = d.installed ? 'none' : '';
+      })
+      .catch(() => { statusEl.textContent = I18N.t('Could not load yt-dlp status.'); });
+  }
+
+  function ytdlpInstall() {
+    ytdlpMsg(I18N.t('Installing yt-dlp…'), true);
+    fetch('/book/youtube/install', { method: 'POST' })
+      .then(r => r.json())
+      .then(d => {
+        ytdlpMsg(d.message || (d.ok ? I18N.t('Installed.') : I18N.t('Install failed.')), d.ok);
+        ytdlpRefresh();
+      })
+      .catch(() => ytdlpMsg(I18N.t('Install failed -- see the server log.'), false));
+  }
+
+  document.addEventListener('DOMContentLoaded', ytdlpRefresh);
 
   (function () {
     const rowsEl = document.getElementById('ai_provider_rows');

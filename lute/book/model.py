@@ -331,6 +331,15 @@ class Repository:
                 b = DBBook(book.title, lang)
                 for index, page_text in enumerate(page_texts):
                     _ = DBText(b, (page_text or "").strip(), index + 1)
+            elif book.book_type == "youtube" and not (book.text or "").strip():
+                # A YouTube book created before any subtitles exist (the
+                # import page's "no subtitles" option).  One empty page
+                # keeps the book readable -- the player still plays, and
+                # the edit page can take a subtitle file or a
+                # re-transcription later.  Zero pages would make the
+                # reader bounce the user back to the book list.
+                b = DBBook(book.title, lang)
+                _ = DBText(b, "", 1)
             else:
                 pages = self._split_pages(book, lang)
                 b = DBBook(book.title, lang)

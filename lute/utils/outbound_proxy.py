@@ -20,11 +20,18 @@ reverse tunnel (no public IP or extra hosting needed):
 
 Unset (the default) means requests go out directly, exactly as before,
 so this only ever changes behaviour when explicitly configured.
+
+YouTube is the same story for a different reason: from a datacenter
+address it answers ``Sign in to confirm you're not a bot`` (HTTP 403) to
+caption and media requests, which yt-dlp surfaces as a hard failure.
+``LUTE_YOUTUBE_PROXY`` points those requests at an egress YouTube
+accepts; the same SSH reverse tunnel works.
 """
 
 import os
 
 BILIBILI_PROXY_ENV = "LUTE_BILIBILI_PROXY"
+YOUTUBE_PROXY_ENV = "LUTE_YOUTUBE_PROXY"
 
 
 def bilibili_proxies():
@@ -47,3 +54,24 @@ def describe_bilibili_proxy():
     if not url:
         return f"{BILIBILI_PROXY_ENV} is not set (Bilibili requests go out directly)"
     return f"{BILIBILI_PROXY_ENV} = {url}"
+
+
+def youtube_proxies():
+    """
+    A ``requests``-style proxies dict for YouTube, or None to call directly.
+
+    Same contract as ``bilibili_proxies``: callers pass the result straight
+    to ``requests``, and to yt-dlp as ``--proxy`` when it is set.
+    """
+    url = (os.environ.get(YOUTUBE_PROXY_ENV) or "").strip()
+    if not url:
+        return None
+    return {"http": url, "https": url}
+
+
+def describe_youtube_proxy():
+    "One-line description of the YouTube proxy setting, for logs and diagnostics."
+    url = (os.environ.get(YOUTUBE_PROXY_ENV) or "").strip()
+    if not url:
+        return f"{YOUTUBE_PROXY_ENV} is not set (YouTube requests go out directly)"
+    return f"{YOUTUBE_PROXY_ENV} = {url}"

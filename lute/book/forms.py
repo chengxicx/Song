@@ -312,6 +312,13 @@ class EditBookForm(FlaskForm):
 
             srt_text = (self.text.data or "").strip()
             if "-->" not in srt_text:
+                # A YouTube book can exist without subtitles (the import
+                # page's "no subtitles" option), and saving only its
+                # title/tags must not demand subtitle text.  As soon as
+                # the book has cues, or the user typed something, the
+                # SRT check applies again.
+                if obj.book_type == "youtube" and not srt_text and not obj.cues:
+                    return
                 raise BookImportException(
                     "The subtitle text must be SRT formatted with "
                     "timestamps, e.g. '00:00:01,000 --> 00:00:04,200'."

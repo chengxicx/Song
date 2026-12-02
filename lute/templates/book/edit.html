@@ -51,6 +51,10 @@
         <div style="margin-top: 5px;">
           <span class="smallfilename">{{ t('Subtitles loaded') }} ({{ book.cues | length }} {{ t('lines') }}). {{ t('Edit the SRT text above, or upload a new file to replace them.') }}</span>
         </div>
+        {% elif book.book_type == 'youtube' %}
+        <div style="margin-top: 5px;">
+          <span class="smallfilename">{{ t('No subtitles yet. Upload an SRT/VTT file above, or use Re-transcribe below.') }}</span>
+        </div>
         {% endif %}
       </td>
     </tr>
@@ -101,10 +105,10 @@
   </div>
 </form>
 
-{% if book.book_type in ('mp3', 'video') and (book.audio_filename or book.media_url) %}
+{% if book.book_type in ('mp3', 'video', 'youtube') and (book.audio_filename or book.media_url or (book.book_type == 'youtube' and book.source_uri)) %}
 <div id="retranscribe_box">
   <div class="retranscribe-row">
-    <strong>{{ t('Re-transcribe') }} {{ t('video') if book.book_type == 'video' else t('audio') }}</strong>
+    <strong>{{ t('Re-transcribe') }} {{ t('audio') if book.book_type == 'mp3' else t('video') }}</strong>
     <select id="retranscribe_model" class="form-control">
       <option value="sensevoice" {% if not sensevoice_supported %}disabled{% endif %}>{{ t('SenseVoice (zh/yue/en/ja/ko · fastest)') }}</option>
       <option value="small">whisper small</option>
@@ -122,7 +126,11 @@
     <div class="retranscribe-track"><div id="retranscribe_bar"></div></div>
     <div id="retranscribe_status"></div>
   </div>
+  {% if book.book_type == 'youtube' %}
+  <div class="formfieldcomment">{{ t("Downloads this video's audio again and re-runs speech recognition, replacing the text and subtitle cues — all pages are re-parsed and reading progress resets.") }}</div>
+  {% else %}
   <div class="formfieldcomment">{{ t("Re-runs speech recognition on this book's media and replaces the text and subtitle cues — all pages are re-parsed and reading progress resets. The media file is kept.") }}</div>
+  {% endif %}
 </div>
 <style>
   #retranscribe_box { border: 1px solid var(--border-color, #ccc); border-radius: 6px;

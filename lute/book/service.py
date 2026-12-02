@@ -3,6 +3,7 @@ book helper routines.
 """
 
 import contextlib
+import html
 import json
 import os
 import re
@@ -347,6 +348,11 @@ def _parse_vtt_cues(content):
       - metadata lines like "X-TIMESTAMP-MAP=..." appear between the
         WEBVTT header and the first cue,
       - cue identifiers are not always numeric.
+
+    YouTube's own VTT (downloaded or auto-generated) also carries inline
+    markup -- "<c>word</c>", "<00:00:01.000>" -- and HTML entities, and
+    its rolling auto-captions repeat the same line across consecutive
+    cues.  Both are cleaned up here so the book text is plain words.
     """
     lines = content.split("\n")
     cues = []
@@ -372,8 +378,10 @@ def _parse_vtt_cues(content):
                 break
             text_lines.append(cur)
             i += 1
-        text = "\n".join(text_lines)
-        if text:
+        text = _clean_vtt_text("\n".join(text_lines))
+        # Rolling auto-captions repeat the previous line; keeping the
+        # repeats would show every sentence two or three times.
+        if text and not (cues and cues[-1]["text"] == text):
             cues.append({"start": start, "end": end, "text": text})
         while i < n and lines[i].strip() == "":
             i += 1
@@ -382,6 +390,22 @@ def _parse_vtt_cues(content):
         # a plain text file renamed to .vtt) is not a valid VTT file.
         raise BookImportException("No VTT subtitle cues found in content")
     return cues
+
+
+_VTT_INLINE_MARKUP_RE = re.compile(r"<[^>]*>")
+
+
+def _clean_vtt_text(raw):
+    """
+    Strip WebVTT inline markup and decode entities.
+
+    Only tags of the form "<...>" are removed, which is what VTT uses
+    (<c>, </c>, <v Name>, <00:00:01.000>).  Text is otherwise left alone:
+    a cue that spans two lines stays two lines.
+    """
+    text = _VTT_INLINE_MARKUP_RE.sub("", raw or "")
+    text = html.unescape(text)
+    return "\n".join(ln.strip() for ln in text.split("\n") if ln.strip())
 
 
 # LRC (lyrics) timestamp, e.g. [01:23], [01:23.45], or [01:23.456]
