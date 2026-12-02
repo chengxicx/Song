@@ -318,3 +318,42 @@ def test_no_proxy_means_no_proxy_argument():
             youtube_media.list_caption_tracks("https://youtu.be/x")
 
     assert "--proxy" not in seen["args"]
+
+
+def test_cookies_file_is_passed_to_yt_dlp(tmp_path):
+    "LUTE_YOUTUBE_COOKIES gives yt-dlp a signed-in session."
+    cookies = tmp_path / "cookies.txt"
+    cookies.write_text("# Netscape HTTP Cookie File\n", encoding="utf-8")
+    seen = {}
+
+    def run(args, **_kwargs):
+        seen["args"] = args
+        return _Proc(stdout=json.dumps({"title": "T"}))
+
+    with _installed_patch(), patch.object(
+        youtube_media.subprocess, "run", side_effect=run
+    ):
+        with patch.dict(os.environ, {"LUTE_YOUTUBE_COOKIES": str(cookies)}):
+            youtube_media.list_caption_tracks("https://youtu.be/x")
+
+    assert "--cookies" in seen["args"]
+    assert str(cookies) in seen["args"]
+
+
+def test_missing_cookies_file_is_ignored(tmp_path):
+    "A stale path must not break every request."
+    seen = {}
+
+    def run(args, **_kwargs):
+        seen["args"] = args
+        return _Proc(stdout=json.dumps({"title": "T"}))
+
+    with _installed_patch(), patch.object(
+        youtube_media.subprocess, "run", side_effect=run
+    ):
+        with patch.dict(
+            os.environ, {"LUTE_YOUTUBE_COOKIES": str(tmp_path / "gone.txt")}
+        ):
+            youtube_media.list_caption_tracks("https://youtu.be/x")
+
+    assert "--cookies" not in seen["args"]

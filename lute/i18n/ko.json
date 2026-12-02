@@ -397,6 +397,7 @@
   "Hover pronunciation delay (ms)": "호버 발음 지연(ms)",
   "How many never-seen cards one day's sessions may introduce. 0 turns new cards off, so you only revise what is already queued.": "하루 학습 세션에서 처음 보는 카드를 몇 장까지 출제할지 정합니다. 0으로 하면 새 카드를 내지 않고 큐에 있는 것만 복습합니다.",
   "IPADIC": "IPADIC",
+  "If YouTube answers with a bot check, set LUTE_YOUTUBE_PROXY or LUTE_YOUTUBE_COOKIES for this service.": "YouTube가 봇 확인을 반환하면 이 서비스에 LUTE_YOUTUBE_PROXY 또는 LUTE_YOUTUBE_COOKIES를 설정하세요.",
   "If this issue persists, please open a": "문제가 계속되면",
   "Ign": "무시",
   "Images": "이미지",

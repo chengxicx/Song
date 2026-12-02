@@ -397,6 +397,7 @@
   "Hover pronunciation delay (ms)": "悬停发音延迟（毫秒）",
   "How many never-seen cards one day's sessions may introduce. 0 turns new cards off, so you only revise what is already queued.": "每天的学习会话最多引入多少张从未见过的卡。设为 0 表示不引入新卡，只复习队列里已有的内容。",
   "IPADIC": "IPADIC",
+  "If YouTube answers with a bot check, set LUTE_YOUTUBE_PROXY or LUTE_YOUTUBE_COOKIES for this service.": "如果 YouTube 返回机器人校验，请为本服务设置 LUTE_YOUTUBE_PROXY 或 LUTE_YOUTUBE_COOKIES。",
   "If this issue persists, please open a": "如果问题持续，请提交一个",
   "Ign": "忽略",
   "Images": "图片",

@@ -11,6 +11,12 @@ frequently updated package, and running it in-process would pin the
 server to whatever version happened to be installed at startup.  The
 CLI is the interface yt-dlp itself supports and tests.
 
+A server whose address YouTube distrusts gets "Sign in to confirm you're
+not a bot" for every request.  Two environment variables exist for that
+and both are optional: LUTE_YOUTUBE_PROXY (an egress YouTube accepts)
+and LUTE_YOUTUBE_COOKIES (a cookies.txt exported from a signed-in
+browser).  Unset means requests go out directly, exactly as before.
+
 Nothing here touches Flask or the database; the routes and the import
 handler own all of that.
 """
@@ -45,6 +51,14 @@ _AUDIO_TIMEOUT_SECONDS = 1800
 # breaks extraction, the workaround goes here (one line) rather than in
 # the call sites, e.g. "youtube:player_client=android,web".
 EXTRACTOR_ARGS = None
+
+# A datacenter address gets "Sign in to confirm you're not a bot" (HTTP
+# 403) no matter which player client is asked.  Two ways out, both
+# optional: an egress proxy (LUTE_YOUTUBE_PROXY, see
+# lute.utils.outbound_proxy) or a cookies file exported from a browser
+# that is signed in to YouTube (this variable).  Cookies are what yt-dlp
+# itself suggests for this error and are usually enough.
+COOKIES_ENV = "LUTE_YOUTUBE_COOKIES"
 
 # Audio-only containers yt-dlp may produce.  m4a is the preferred DASH
 # stream (single file, no muxing, so no ffmpeg needed); both ASR engines
@@ -127,6 +141,12 @@ def _base_args():
     proxies = youtube_proxies()
     if proxies:
         args += ["--proxy", proxies["https"]]
+    cookies = (os.environ.get(COOKIES_ENV) or "").strip()
+    if cookies:
+        if os.path.exists(cookies):
+            args += ["--cookies", cookies]
+        else:
+            logger.warning("%s points at a missing file: %s", COOKIES_ENV, cookies)
     if EXTRACTOR_ARGS:
         args += ["--extractor-args", EXTRACTOR_ARGS]
     return args
@@ -151,7 +171,8 @@ def _classify(output):
     ):
         return YoutubeBlockedError(
             "YouTube refused this server's request (bot check). "
-            "Set LUTE_YOUTUBE_PROXY on the server, or upload a subtitle file."
+            "Set LUTE_YOUTUBE_PROXY or LUTE_YOUTUBE_COOKIES on the server, "
+            "or upload a subtitle file."
         )
     if any(
         marker in low
