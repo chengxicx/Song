@@ -69,6 +69,86 @@ def test_worker_words_have_chinese_meanings():
         assert re.search(r"[\u4e00-\u9fff]", word["meaning"]), word["text"]
 
 
+def test_localized_examples_prefer_target_language_and_keep_english_fallback():
+    word = {
+        "examples": [
+            ["今日は寒いですね。", "It's cold today, isn't it?"],
+            ["本を読む。", "I read a book."],
+        ]
+    }
+    dataset = {"example_translations": {"zh": {"今日は寒いですね。": "今天真冷啊。"}}}
+
+    assert vocab.localized_examples(word, dataset, "zh") == [
+        ["今日は寒いですね。", "今天真冷啊。"],
+        ["本を読む。", "I read a book."],
+    ]
+    assert vocab.localized_examples(word, dataset, "zh-CN")[0][1] == "今天真冷啊。"
+    assert vocab.localized_examples(word, dataset, "en")[0][1] == (
+        "It's cold today, isn't it?"
+    )
+    # No traditional-Chinese pack yet: do not silently show simplified text.
+    assert vocab.localized_examples(word, dataset, "zh-TW")[0][1] == (
+        "It's cold today, isn't it?"
+    )
+
+
+def test_english_card_does_not_treat_chinese_gloss_as_english():
+    word = {
+        "examples": [
+            ["I borrowed three books.", "我借了三本书。"],
+            ["Read a book.", "读书。"],
+        ]
+    }
+    dataset = {
+        "language": "en",
+        "example_translations": {"zh": {"I borrowed three books.": "我借了三本书。"}},
+    }
+    assert vocab.localized_examples(word, dataset, "zh")[0][1] == "我借了三本书。"
+    assert vocab.localized_examples(word, dataset, "en") == [
+        ["I borrowed three books.", ""],
+        ["Read a book.", ""],
+    ]
+    assert vocab.localized_examples(word, dataset, "zh-TW")[0][1] == ""
+
+
+def test_example_target_lang_follows_ui_language(monkeypatch):
+    monkeypatch.setattr("lute.i18n.current_language", lambda: "zh")
+    assert service._example_target_lang() == "zh"
+    monkeypatch.setattr("lute.i18n.current_language", lambda: "en")
+    assert service._example_target_lang() == "en"
+
+
+def test_japanese_example_translation_pack_is_valid_for_shipped_sentences():
+    entry = _catalog_entry("ja")
+    dataset = vocab.load_dataset(entry["dataset"])
+    translations = (dataset.get("example_translations") or {}).get("zh") or {}
+    assert translations
+
+    originals = {
+        example[0]
+        for word in dataset["words"]
+        for example in word.get("examples") or []
+    }
+    assert set(translations) == originals
+    for original, chinese in translations.items():
+        assert original
+        assert re.search(r"[\u4e00-\u9fff]", chinese), original
+
+
+def test_build_session_localizes_example_translations(empty_db, japanese, monkeypatch):
+    monkeypatch.setattr("lute.i18n.current_language", lambda: "zh")
+    payload = service.build_session(db.session, japanese.id, "N5")
+    examples = [
+        example
+        for step in payload["steps"]
+        for example in step["word"].get("examples") or []
+    ]
+    assert examples
+    assert any(
+        re.search(r"[\u4e00-\u9fff]", translation) for _, translation in examples
+    )
+
+
 def test_answer_creates_term_and_grades_recognition_card(empty_db, japanese):
     "A first answer writes the term, its tags, and an FSRS grade."
     state = service.state(db.session, japanese.id)
