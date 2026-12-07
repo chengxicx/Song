@@ -291,13 +291,7 @@ def _read_project_meta(root):
     if os.path.isfile(pyproject):
         with open(pyproject, encoding="utf-8", errors="replace") as handle:
             text = handle.read()
-        data = None
-        try:
-            import tomllib  # Python 3.11+
-
-            data = tomllib.loads(text)
-        except Exception:  # pylint: disable=broad-except
-            data = _parse_project_section(text)
+        data = _load_pyproject(text)
         project = (data or {}).get("project") or {}
         name = (project.get("name") or "").strip() or None
         version = (project.get("version") or "").strip() or None
@@ -327,10 +321,33 @@ def _read_project_meta(root):
     return name, version, module
 
 
+def _load_pyproject(text):
+    """
+    Parsed pyproject.toml contents, or a minimal ``{"project": ...}``
+    dict when nothing can parse it.
+
+    ``tomllib`` is 3.11+; on 3.10 the ``toml`` package -- a core
+    dependency -- parses the same file.  Only a file neither can read
+    (bad TOML) falls through to the regex reader, which knows
+    ``[project]`` but not ``[tool.flit.module]``: that gap is what made
+    a flit plugin's dynamic version invisible on 3.10.
+    """
+    try:
+        try:
+            import tomllib  # pylint: disable=import-outside-toplevel
+        except ImportError:  # Python 3.10
+            import toml as tomllib  # pylint: disable=import-outside-toplevel
+
+        return tomllib.loads(text)
+    except Exception:  # pylint: disable=broad-except
+        return _parse_project_section(text)
+
+
 def _parse_project_section(text):
     """
-    Minimal ``[project]`` reader for Python 3.10 (no tomllib): enough to
-    pull ``name`` and ``version`` out of a pyproject.toml.
+    Minimal ``[project]`` reader, used only when the file is not valid
+    TOML at all: enough to pull ``name`` and ``version`` out of a
+    pyproject.toml.
     """
     match = re.search(r"(?ms)^\[project\]\s*$(.*?)(?=^\[|\Z)", text)
     if not match:
