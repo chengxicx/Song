@@ -227,7 +227,11 @@ def install_plugin(spec):
             if synced is not None:
                 return synced
 
-    before = _dist_snapshot(name) if name else None
+    # Snapshots are dicts, or {} when the dist is unknown.  Not None:
+    # the comparisons below are plain lookups, and pylint cannot narrow
+    # the None arm of a `if name` ternary away (E1136).  An empty dict
+    # is falsy, so the `if before and after` guards still read the same.
+    before = (_dist_snapshot(name) if name else None) or {}
 
     try:
         proc = subprocess.run(
@@ -245,7 +249,7 @@ def install_plugin(spec):
         output = (proc.stdout or "") + (proc.stderr or "")
         return False, f"pip install 失败：\n{output.strip()[-1500:]}"
 
-    after = _dist_snapshot(name) if name else None
+    after = (_dist_snapshot(name) if name else None) or {}
     if (
         before
         and after

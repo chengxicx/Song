@@ -348,11 +348,14 @@ def peak_amplitude(audio_path):
     engine was handed.
 
     None is not "silent": an undecodable file is the engine's error to
-    report, and guessing at it here would mask it.
+    report, and guessing at it here would mask it.  The decoder stack
+    (numpy/PyAV) is imported here rather than at module level, so an
+    install without it -- e.g. a CI box with the engines stubbed out --
+    reports "unknown" instead of failing the whole transcription.
     """
-    import numpy as np  # pylint: disable=import-outside-toplevel
-
     try:
+        import numpy as np  # pylint: disable=import-outside-toplevel
+
         _sr, samples, _duration = _decode_16k_mono(audio_path)
     except Exception:  # pylint: disable=broad-exception-caught
         return None
