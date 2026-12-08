@@ -91,19 +91,6 @@ body {
     --focus-ring: color-mix(in srgb, var(--btn-accent, #007aff) 45%, transparent);
     --tracking-tight: -0.01em;
 
-    /* Reader-menu row hover: a hint of the accent mixed into the surface
-       the row actually sits on, so one rule reads as a pale blue tint on
-       the paper themes and a dim blue-grey on the dark ones -- instead of
-       the fixed #d5e9fa that flashed white on a #1c1c1e sidebar.  The
-       "raised" variant is for rows inside a --surface-1 popover. */
-    --menu-hover-bg: color-mix(in srgb, var(--btn-accent, #007aff) 14%, var(--background-color, #fff));
-    --menu-hover-bg-raised: color-mix(in srgb, var(--btn-accent, #007aff) 14%, var(--surface-1));
-
-    /* Destructive actions (delete page).  Mixed with the theme's own ink
-       so it darkens on light themes and lightens on dark ones; a fixed
-       red lands at ~2:1 on one of the two. */
-    --danger-color: color-mix(in srgb, #e5484d 84%, var(--font-color, #000));
-
     /* Book-shelf difficulty chips: three distinct hues (easy / challenging
        / hard), INDEPENDENT of --status-N-color (shared with the reading
        pane).  Each hue is mixed into the theme's own panel colour so dark,
@@ -883,7 +870,7 @@ span.hamburger {
   top: 0;
   z-index: 1004; /* higher than audio, header and right_pane (for mobile view) */
   height: 100vh;
-  border-right: 1px solid var(--border-subtle);
+  border-right: 4px solid #a9cfef;
   filter: drop-shadow(4px 0 4px #0000002e);
   box-sizing: border-box;
   background-color: var(--background-color);
@@ -901,24 +888,14 @@ span.hamburger {
 #reading_menu .reading-menu-item {
     display: block;
     padding: 0.5rem 1.6rem;
-    /* Guard-var pattern (see a.home-link): the !important still beats the
-       themes' global `a { color: var(--link-color) !important }`, which is
-       what turned every row into a blue link, while the value follows the
-       theme's ink colour. */
-    color: var(--font-color, #000) !important;
+    color: inherit;
     text-decoration: none;
-}
-
-/* Deleting a page cannot be undone: keep it visually apart from the
-   neighbouring rows instead of matching them. */
-#reading_menu #readmenu_delete_page {
-    color: var(--danger-color, #c62828) !important;
 }
 
 .close-btn:hover,
 #reading_menu .reading-menu-item:hover,
 .text-options-button:hover {
-    background-color: var(--menu-hover-bg, #d5e9fa);
+    background-color: #d5e9fa;
     cursor: pointer;
 }
 
@@ -980,14 +957,14 @@ span.hamburger {
     max-width: 9.5rem;
     padding: 0.2rem 0.3rem;
     font-size: 13px;
-    color: var(--input-fg, #212529);
-    background-color: var(--input-bg, #ffffff);
-    border: 1px solid var(--form-border-color, #d5e9fa);
+    color: #212529;
+    background-color: #ffffff;
+    border: 1px solid #d5e9fa;
     border-radius: 5px;
 }
 
 #reader-font:hover {
-    background-color: var(--menu-hover-bg-raised, #eef6fd);
+    background-color: #eef6fd;
     cursor: pointer;
 }
 
@@ -1010,7 +987,7 @@ span.hamburger {
 }
 
 #reader-font-system:hover {
-    background-color: var(--menu-hover-bg, #d5e9fa);
+    background-color: #d5e9fa;
 }
 
 #reader-font-system[hidden] {
@@ -1228,24 +1205,17 @@ span.hamburger {
     position: relative;
 }
 
-/* Flyout submenu ("Edit" -> "Edit current page" ...).  Same recipe as the
-   other popovers in this file: an opaque --surface-1 layer one step above
-   the sidebar's --background-color, a 1px --border-subtle edge and a
-   shadow.  The old fixed #d5e9fa / #a9cfef pair was a light-mode-only
-   colour and lit up the whole flyout on every dark theme. */
 .reading-menu-sublist {
     display: none;
     position: absolute;
     left: 100%;
     width: 100%;
-    background-color: var(--surface-1, #d5e9fa);
+    background-color: #d5e9fa;
     top: 0;
-    border: 1px solid var(--border-subtle);
+    border-right: 4px solid #a9cfef;
     border-left: none;
-    border-top-right-radius: 8px;
-    border-bottom-right-radius: 8px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
-    overflow: hidden;
+    border-top-right-radius: 4px;
+    border-bottom-right-radius: 4px;
 }
 
 #page-operations-li:hover #page-operations-menu,
@@ -1257,7 +1227,7 @@ span.hamburger {
 #page-operations-menu .reading-menu-item:hover,
 #bookmark-operations-menu .reading-menu-item:hover,
 #screen-interactions-menu .reading-menu-item:hover {
-    background-color: var(--menu-hover-bg-raised, #e4f2fe);
+    background-color: #e4f2fe;
 }
 
 /* Reading menu, mobile */
@@ -1304,8 +1274,7 @@ span.hamburger {
         left: 0; /* below the parent */
         top: 0; /* at the same level as the parent */
         width: 100%; /* Full width of the parent container */
-        border: none;
-        box-shadow: none;
+        border-right: none;
         border-top-right-radius: 0;
         border-bottom-right-radius: 0;
         border-top-left-radius: 4px; /* Optional: Adjust corners */
@@ -2818,112 +2787,79 @@ div.code pre {
  * Type controls menu
  */
 
-/* The icons are dark SVGs (#212121) painted as background images on a
-   fixed white button, so on a dark theme the row became the brightest
-   thing in the sidebar.  Masking a pseudo-element lets the glyph take
-   the theme's ink colour (--font-color) while the button itself carries
-   a theme surface -- the row then reads correctly on all ten themes
-   without touching the SVG files. */
 .text-options-button {
-    position: relative;
     width: 36px;
     height: 36px;
-    padding: 0;
     border-radius: 5px;
-    border: 1px solid var(--border-subtle, #d5e9fa);
-    background-color: var(--surface-1, #fff);
+    border: 2px solid #d5e9fa;
+    background-color: white;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
     cursor: pointer;
 }
 
-.text-options-button::before {
-    content: "";
-    display: block;
-    width: 100%;
-    height: 100%;
-    background-color: var(--font-color, #000);
-    -webkit-mask-position: center;
-    -webkit-mask-repeat: no-repeat;
-    -webkit-mask-size: cover;
-    mask-position: center;
-    mask-repeat: no-repeat;
-    mask-size: cover;
+.font-plus {
+    background-image: url("/static/icn/font-increase.svg");
 }
 
-.text-options-button.font-plus::before {
-    -webkit-mask-image: url("/static/icn/font-increase.svg");
-    mask-image: url("/static/icn/font-increase.svg");
+.font-minus {
+    background-image: url("/static/icn/font-decrease.svg");
 }
 
-.text-options-button.font-minus::before {
-    -webkit-mask-image: url("/static/icn/font-decrease.svg");
-    mask-image: url("/static/icn/font-decrease.svg");
+.lh-plus {
+    background-image: url("/static/icn/line-spacing-increase.svg");
 }
 
-.text-options-button.lh-plus::before {
-    -webkit-mask-image: url("/static/icn/line-spacing-increase.svg");
-    mask-image: url("/static/icn/line-spacing-increase.svg");
+.lh-minus {
+    background-image: url("/static/icn/line-spacing-decrease.svg");
 }
 
-.text-options-button.lh-minus::before {
-    -webkit-mask-image: url("/static/icn/line-spacing-decrease.svg");
-    mask-image: url("/static/icn/line-spacing-decrease.svg");
+.width-plus {
+    background-image: url("/static/icn/caret-right.svg");
 }
 
-.text-options-button.width-plus::before {
-    -webkit-mask-image: url("/static/icn/caret-right.svg");
-    mask-image: url("/static/icn/caret-right.svg");
+.width-minus {
+    background-image: url("/static/icn/caret-left.svg");
 }
 
-.text-options-button.width-minus::before {
-    -webkit-mask-image: url("/static/icn/caret-left.svg");
-    mask-image: url("/static/icn/caret-left.svg");
+.column-one {
+    background-image: url("/static/icn/text-column-one.svg");
 }
 
-.text-options-button.column-one::before {
-    -webkit-mask-image: url("/static/icn/text-column-one.svg");
-    mask-image: url("/static/icn/text-column-one.svg");
+.column-two {
+    background-image: url("/static/icn/text-column-two.svg");
 }
 
-.text-options-button.column-two::before {
-    -webkit-mask-image: url("/static/icn/text-column-two.svg");
-    mask-image: url("/static/icn/text-column-two.svg");
+.manga-zoom-in {
+    background-image: url("/static/icn/manga-zoom-in.svg");
 }
 
-.text-options-button.manga-zoom-in::before {
-    -webkit-mask-image: url("/static/icn/manga-zoom-in.svg");
-    mask-image: url("/static/icn/manga-zoom-in.svg");
+.epub-look-original {
+    background-image: url("/static/icn/epub-look-original.svg");
 }
 
-.text-options-button.epub-look-original::before {
-    -webkit-mask-image: url("/static/icn/epub-look-original.svg");
-    mask-image: url("/static/icn/epub-look-original.svg");
+.epub-look-night {
+    background-image: url("/static/icn/epub-look-night.svg");
 }
 
-.text-options-button.epub-look-night::before {
-    -webkit-mask-image: url("/static/icn/epub-look-night.svg");
-    mask-image: url("/static/icn/epub-look-night.svg");
-}
-
-.text-options-button.epub-look-theme::before {
-    -webkit-mask-image: url("/static/icn/epub-look-theme.svg");
-    mask-image: url("/static/icn/epub-look-theme.svg");
+.epub-look-theme {
+    background-image: url("/static/icn/epub-look-theme.svg");
 }
 
 /* The active look button (and any future segmented control built the
-   same way): a tinted fill plus a stronger edge, both from tokens. */
+   same way): the border swap is enough on the white button fill. */
 .text-options-button.active {
-    border-color: var(--border-strong);
-    background-color: var(--accent-soft);
+    border-color: #48505a;
+    background-color: #d5e9fa;
 }
 
-.text-options-button.manga-zoom-out::before {
-    -webkit-mask-image: url("/static/icn/manga-zoom-out.svg");
-    mask-image: url("/static/icn/manga-zoom-out.svg");
+.manga-zoom-out {
+    background-image: url("/static/icn/manga-zoom-out.svg");
 }
 
-.text-options-button.manga-zoom-fit::before {
-    -webkit-mask-image: url("/static/icn/manga-zoom-fit.svg");
-    mask-image: url("/static/icn/manga-zoom-fit.svg");
+.manga-zoom-fit {
+    background-image: url("/static/icn/manga-zoom-fit.svg");
 }
 
 /*********************************
