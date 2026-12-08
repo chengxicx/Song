@@ -176,6 +176,25 @@ def _has_word_chars(token):
     return any(ch.isalnum() for ch in token)
 
 
+# A Japanese textbook's dialogue speaker label (Ａ：/Ｂ：) is a word span
+# on the page, so it reaches the diff as a token nobody ever says.  The
+# engine does not transcribe it, the learner does not read it, and the
+# take is charged a full word for it -- 10 points on a ten-word
+# sentence, on every single attempt (measured on book 967: Ｂ was a
+# miss in four takes out of four).  Fullwidth Latin letters are the
+# convention for these labels, and a lone ASCII capital is the same
+# label typed by hand.  No Japanese word is a single Latin letter, so
+# both are skipped; other languages keep them (English "A" is a word).
+_SPEAKER_LABEL_RE = re.compile(r"^(?:[Ａ-Ｚａ-ｚ]{1,2}|[A-Z])$")
+
+
+def _is_speaker_label(token, language):
+    "True for a dialogue label (Ａ/Ｂ) that is never read aloud."
+    if not is_japanese_language(language):
+        return False
+    return _SPEAKER_LABEL_RE.match(token or "") is not None
+
+
 def _spoken_tokens(spoken_text, language):
     """
     The word tokens of a transcription, in spoken order.
@@ -1205,7 +1224,10 @@ def compare_tokens(
 
     Tokens without any letter/digit (punctuation, on either side) are
     never scored and get STATUS_SKIP, so parser quirks that attach or
-    tag punctuation cannot skew the verdicts.
+    tag punctuation cannot skew the verdicts.  A Japanese dialogue
+    label (Ａ/Ｂ) is skipped the same way: nobody reads it aloud, and
+    charging the take for it docks every attempt at the same sentence
+    (see _is_speaker_label).
     """
     statuses = [STATUS_MISS] * len(original_tokens)
     result = {
@@ -1250,7 +1272,7 @@ def compare_tokens(
     scored = []
     for i, k in enumerate(orig_keys):
         raw = _clean_token(original_tokens[i])
-        if k and _has_word_chars(raw):
+        if k and _has_word_chars(raw) and not _is_speaker_label(raw, language):
             scored.append(i)
         else:
             statuses[i] = STATUS_SKIP
@@ -1891,21 +1913,30 @@ def _run_task(
                 # One-word take: how close the heard string was to the
                 # word.  Diagnostic, and the knob a caller can tune on.
                 result["word_ratio"] = comparison["word_ratio"]
-            if comparison["score"] < 68:
-                # "Why was a correct reading graded wrong?" has no answer
-                # after the fact unless the heard text is on record: the
-                # take is not persisted with it, and the temp audio is
-                # deleted below.  One warning per failed take.
+            # "Why was a correct reading graded wrong?" has no answer
+            # after the fact unless the heard text is on record: the
+            # take is not persisted with it, and the temp audio is
+            # deleted below.  A take with a low score -- or with a word
+            # the diff only called a near-miss -- gets one line naming
+            # what the engine heard, so a word that is never graded
+            # green can be diagnosed from the log alone (book 967's
+            # 直樹 came back as ナキ four takes running, and the one
+            # take above the logging threshold left no trace of it).
+            if comparison["score"] < 68 or comparison["fuzzy"]:
                 logging.getLogger(__name__).warning(
-                    "shadowing take scored low: source=%s engine=%s "
-                    "score=%s peak=%s heard=%r wanted=%r",
+                    "shadowing take: source=%s engine=%s score=%s "
+                    "matched=%s fuzzy=%s total=%s peak=%s heard=%r wanted=%r",
                     source,
                     engine,
                     comparison["score"],
+                    comparison["matched"],
+                    comparison["fuzzy"],
+                    comparison["total"],
                     "-" if peak is None else f"{peak:.4f}",
                     text[:80],
                     "".join(_clean_token(t) for t in tokens)[:80],
                 )
+            if comparison["score"] < 68:
                 # Speech this quiet decodes as a fragment of itself, so
                 # the low score is the input level talking, not the
                 # reading.  Say which, or the learner retries forever.

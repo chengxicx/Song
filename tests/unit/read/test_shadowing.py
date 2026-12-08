@@ -839,6 +839,37 @@ def test_spoken_punctuation_dropped_even_if_marked_as_word():
     assert res["extras"] == []
 
 
+def test_speaker_label_is_not_scored():
+    """
+    A textbook's dialogue label (Ｂ：) is a word span on the page but
+    nobody reads it aloud, so the take must not be charged for it: it
+    is skipped like punctuation, not counted as a miss.
+    """
+    lang = _FakeLanguage(["いいえ", "です"], parser_type="japanese")
+    res = shadowing.compare_tokens(["Ｂ", "：", "いいえ", "です"], "いいえです", lang)
+    assert res["statuses"] == [3, 3, 2, 2]
+    assert res["total"] == 2
+    assert res["score"] == 100
+
+
+def test_speaker_label_does_not_shift_the_verdicts():
+    "The label sits at index 0; every word after it keeps its own mark."
+    lang = _FakeLanguage(
+        ["いいえ", "ナキ", "の", "服"], parser_type="japanese", readings={"直樹": "なおき"}
+    )
+    res = shadowing.compare_tokens(["Ｂ", "いいえ", "直樹", "の", "服"], "いいえナキの服", lang)
+    assert res["statuses"] == [3, 2, 1, 2, 2]
+    assert res["spoken_for_fuzzy"] == {2: "ナキ"}
+
+
+def test_single_latin_letter_is_still_a_word_outside_japanese():
+    "English 'A' is a real word: only Japanese skips single letters."
+    lang = _FakeLanguage(["a", "cat"])
+    res = shadowing.compare_tokens(["A", "cat"], "a cat", lang)
+    assert res["statuses"] == [2, 2]
+    assert res["total"] == 2
+
+
 def test_number_token_outside_word_chars_is_scored():
     """
     Many languages' word characters exclude digits, so the page's 100%
