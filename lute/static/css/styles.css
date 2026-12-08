@@ -133,13 +133,32 @@ body {
     box-sizing: border-box;
 }
 
- .lutelogo_small
- {
-     margin-right: 2px;
-     float: left;
-     width: 50px;
-     height: auto;
- }
+/* The logo is a black silhouette, so a mask painted with the theme's ink
+   yields the dark mark on the light themes and a light one on the dark
+   themes -- no second asset to keep in sync, and uploaded / grayscale
+   themes follow too.  Markup is a <span role="img">, not an <img>: a
+   replaced element cannot be recoloured this way.
+
+   lute-mask.png is that silhouette with the source webp's noisy alpha
+   cleaned up (anything under 48/255 dropped, the rest stretched to a
+   clean ramp).  Masking the webp directly brought ~30k near-transparent
+   JPEG-ish pixels back as a visible haze around the glyph, which the
+   <img> never showed because black on black hid it. */
+.lutelogo_small {
+    display: block;
+    margin-right: 2px;
+    width: 50px;
+    aspect-ratio: 256 / 200; /* the asset's own proportions */
+    background-color: var(--font-color, #000);
+    -webkit-mask-image: url("/static/img/lute-mask.png");
+    -webkit-mask-position: center;
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-size: contain;
+    mask-image: url("/static/img/lute-mask.png");
+    mask-position: center;
+    mask-repeat: no-repeat;
+    mask-size: contain;
+}
 
 .header {
     display: flex;
@@ -922,18 +941,36 @@ span.hamburger {
     cursor: pointer;
 }
 
+/* Close glyph: same treatment as the logo -- close.svg is a fixed
+   #212121 shape, invisible on the dark themes (both in the reader menu
+   header and in the right pane).  The glyph sits on an absolutely
+   positioned pseudo-element so it can be masked at the same 42.4% the
+   old background-size used, while the button keeps its own background
+   free for the hover fill. */
 .close-btn {
-  background-image: url("/static/icn/close.svg");
-  background-position: center;
-  background-repeat: no-repeat;
+  position: relative;
   width: 20px;
   height: 20px;
   padding: 0.9rem;
   border-radius: 5px;
   border: none;
-  background-size: 42.4%;
   background-color: transparent;
   cursor: pointer;
+}
+
+.close-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--font-color, #212121);
+  -webkit-mask-image: url("/static/icn/close.svg");
+  -webkit-mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: 42.4%;
+  mask-image: url("/static/icn/close.svg");
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: 42.4%;
 }
 
 .reading-menu-close-btn {
@@ -1056,13 +1093,19 @@ span.hamburger {
   gap: 1rem;
 }
 
+/* Header strip of the reader menu.  It used to be aliceblue in every
+   theme -- a 52px light band over a #1c1c1e sidebar -- because the logo
+   and the close glyph were fixed dark bitmaps.  Both are masked with
+   --font-color now, so the strip can follow the theme like the rest of
+   the panel. */
 .reading_menu_logo_container {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 0.4rem;
   margin-bottom: 1.2rem;
-  background-color: aliceblue;
+  background-color: var(--surface-1, aliceblue);
+  border-bottom: 1px solid var(--border-subtle);
   padding: 0 1.5rem;
   height: 52px;
   box-sizing: border-box;
@@ -1075,22 +1118,6 @@ span.hamburger {
   align-items: center;
   gap: 0.7rem;
   min-width: 0;
-}
-
-/* The menu header strip stays light (aliceblue) in every theme, so keep
-   the toggle on the light-theme appearance instead of inheriting the
-   dark menu-bar's translucent white styling, which vanishes on it. */
-.reading_menu_logo_container #theme-mode-toggle {
-  background-color: rgba(255, 255, 255, 0.85) !important;
-  border: 1px solid rgba(0, 0, 0, 0.12) !important;
-  color: #8e8e93 !important;
-}
-
-.reading_menu_logo_container #theme-mode-toggle:hover {
-  color: #007aff !important;
-  background-color: #ffffff !important;
-  border-color: #007aff !important;
-  box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.15) !important;
 }
 
 #focus-container,

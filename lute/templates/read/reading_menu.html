@@ -1,11 +1,15 @@
 <div class="reading_menu_logo_container">
   <div class="reading_menu_logo_left">
+    {# A <span>, not an <img>: the logo is a black silhouette that
+       styles.css masks and paints with --font-color, so it stays visible
+       on the dark themes too.  See .lutelogo_small. #}
     <a href="/">
-      <img
-        src="{{ vstatic('img/lute.webp') }}"
+      <span
         class="lutelogo_small"
+        role="img"
+        aria-label="Lute"
         style="cursor: pointer"
-      />
+      ></span>
     </a>
     {# Dark / light mode toggle. Same id / markup / style as the home
        menu-bar button, so base.html's shared script handles the icon
