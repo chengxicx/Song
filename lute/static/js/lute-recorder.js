@@ -77,19 +77,36 @@ window.LuteRecorder = (function () {
   }
 
   class Recorder {
-    /* opts: { capMs (0 = uncapped), onStop(blob, mime), onFail(msg) }.
+    /* opts: { capMs (0 = uncapped), onStop(blob, mime), onFail(msg),
+               audioConstraints }.
        onStop/onFail are optional; a capture that ends with no listener
-       is simply dropped. */
+       is simply dropped.
+
+       audioConstraints overrides the `audio` half of the getUserMedia
+       request. Passing false for echoCancellation / noiseSuppression /
+       autoGainControl asks the browser for the raw microphone signal
+       instead of its speech-processed version -- necessary on pages
+       that play audio of their own, where echo cancellation treats the
+       page's own sound as far-end and attenuates the speaker along
+       with it. Callers that leave it unset keep the old behaviour. */
     constructor(opts) {
       const o = opts || {};
       this.capMs = typeof o.capMs === "number" ? o.capMs : REC_CAP_MS;
       this.onStop = o.onStop || null;
       this.onFail = o.onFail || null;
+      this.audioConstraints = o.audioConstraints || null;
       this._stream = null;
       this._recorder = null;
       this._chunks = [];
       this.recording = false;
       this._starting = false;
+    }
+
+    /* What to ask getUserMedia for: the caller's raw-signal request when
+       it supplied one, otherwise the browser's defaults. */
+    _mediaRequest() {
+      if (this.audioConstraints) return { audio: this.audioConstraints };
+      return { audio: true };
     }
 
     async start() {
@@ -108,10 +125,21 @@ window.LuteRecorder = (function () {
       try {
         let stream;
         try {
-          stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          stream = await navigator.mediaDevices.getUserMedia(this._mediaRequest());
         } catch (err) {
-          if (this.onFail) this.onFail(permissionMessage(err));
-          return false;
+          // A constraint the device cannot satisfy raises OverconstrainedError
+          // rather than degrading; a plain `{audio: true}` always works.
+          if (this.audioConstraints && err && err.name === "OverconstrainedError") {
+            try {
+              stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            } catch (err2) {
+              if (this.onFail) this.onFail(permissionMessage(err2));
+              return false;
+            }
+          } else {
+            if (this.onFail) this.onFail(permissionMessage(err));
+            return false;
+          }
         }
         this._stream = stream;
         this._chunks = [];

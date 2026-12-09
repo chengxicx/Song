@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>recorder audio-constraints harness</title>
+<!-- The real recorder, with the microphone and MediaRecorder stubbed out.
+
+     LuteRecorder used to ask for `getUserMedia({audio: true})` no matter
+     what the caller wanted, so every caller got the browser's
+     speech-processed signal (echo cancellation + noise suppression +
+     auto gain).  On a page that plays its own audio -- the LexiTown
+     3D scenes -- echo cancellation treats that playback as far-end and
+     attenuates the speaker along with it: the captured takes came back
+     with nothing above ~1.2 kHz, and a single word was transcribed as
+     "オ。".  Callers can now pass audioConstraints to ask for the raw
+     signal instead.
+
+     This harness records what the recorder actually requests. -->
+</head>
+<body>
+<script>
+  // The recorder calls I18N.t() for its failure messages; the real
+  // global comes from the page shell, which this harness doesn't load.
+  window.I18N = { t: (s) => s };
+
+  // canRecord() gates on isSecureContext, which is false for file://.
+  Object.defineProperty(window, "isSecureContext", { value: true, configurable: true });
+
+  window.__gumCalls = [];
+  window.__gumErrors = [];   // errors to raise, one per call, before succeeding
+
+  Object.defineProperty(navigator, "mediaDevices", {
+    configurable: true,
+    value: {
+      getUserMedia(constraints) {
+        window.__gumCalls.push(JSON.parse(JSON.stringify(constraints)));
+        const err = window.__gumErrors.shift();
+        if (err) return Promise.reject(err);
+        return Promise.resolve({
+          getTracks: () => [{ stop() {} }],
+        });
+      },
+    },
+  });
+
+  // Minimal MediaRecorder: enough for start() to resolve and for stop()
+  // to hand a blob back through onstop.
+  window.__recorderInstances = [];
+  window.MediaRecorder = class {
+    static isTypeSupported() { return true; }
+    constructor(stream, opts) {
+      this.stream = stream;
+      this.opts = opts || {};
+      this.state = "inactive";
+      window.__recorderInstances.push(this);
+    }
+    start() { this.state = "recording"; }
+    stop() {
+      this.state = "inactive";
+      if (this.ondataavailable) {
+        this.ondataavailable({ data: new Blob(["x"], { type: "audio/webm" }) });
+      }
+      if (this.onstop) this.onstop();
+    }
+  };
+</script>
+<script src="../../lute/static/js/lute-recorder.js"></script>
+</body>
+</html>
