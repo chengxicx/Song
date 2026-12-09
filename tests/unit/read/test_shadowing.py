@@ -2369,6 +2369,45 @@ def test_silent_clip_is_reported_as_a_microphone_problem(
     assert "microphone" in status["error"]
 
 
+def test_muffled_clip_is_reported_as_a_microphone_problem(
+    app, app_context, client, english
+):
+    """
+    An occluded input device (folded-away headset boom, earbuds in a
+    pocket) keeps the low buzz of the voice but loses the band the
+    consonants and upper formants live in, so the engine answers a whole
+    word with one mora: a spoken とけい came back as "オッケ。".
+
+    The level check cannot catch it -- the click that opens the take is
+    broadband and clears any peak threshold -- so the spectral ratio has
+    to, or the learner reads the same word twenty times for nothing.
+    """
+    with patch.object(
+        shadowing, "whisper_status", return_value={"installed": True}
+    ), patch.object(
+        shadowing, "transcribe_clip", return_value=("the", 2.2)
+    ), patch.object(
+        sensevoice, "peak_amplitude", return_value=0.28
+    ), patch.object(
+        sensevoice, "voice_band_ratio", return_value=0.00002
+    ):
+        resp = client.post(
+            "/read/shadowing/transcribe",
+            data={
+                "language_id": str(english.id),
+                "tokens": json.dumps(["the", "calm", "cat"]),
+                "isolated": "1",
+                "audio": (io.BytesIO(b"fake webm bytes"), "clip.webm"),
+            },
+            content_type="multipart/form-data",
+        )
+        status = _wait_for_task(resp.get_json()["task_id"])
+
+    assert status["state"] == "error"
+    assert "no voice" in status["error"]
+    assert "microphone" in status["error"]
+
+
 def test_quiet_clip_that_scored_is_left_alone(app, app_context, client, english):
     """
     A quiet microphone must not reject a take the engine actually scored:

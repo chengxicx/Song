@@ -90,6 +90,17 @@ SILENT_CLIP_PEAK = 0.002
 # microphone never rejects a take the engine actually scored.
 QUIET_CLIP_PEAK = 0.02
 
+# Ratio of the 1.2-8 kHz band to the 200-1200 Hz band below which a
+# *failing* take is blamed on the microphone rather than on the reading
+# (-30 dB).  Speech keeps its consonant bursts and upper formants up
+# there; an occluded or wrong input device keeps only the low buzz, so
+# the engine answers a whole word with one mora ("とけい" -> "オッケ。").
+# The loud click that opens the take can still clear the peak check --
+# body-conducted vibration is broadband even when the voice is muffled --
+# which is why level alone does not catch this.  Only consulted when the
+# take already failed.
+MUFFLED_CLIP_RATIO = 0.001
+
 
 def tokenize_for_diff(text, language):
     """
@@ -1850,6 +1861,19 @@ def _run_task(
                     f"{peak:.4f}) -- check the microphone the browser "
                     "picked and the system input volume"
                 )
+            # A muffled take is the other half of the same problem: the
+            # clip has plenty of level (the click that starts the take is
+            # broadband) but no voice above the fundamentals, so the
+            # engine answers a whole word with one mora.  Same verdict --
+            # it is the capture, not the reading -- and the same advice.
+            band_ratio = sensevoice.voice_band_ratio(audio_path)
+            if band_ratio is not None and band_ratio < MUFFLED_CLIP_RATIO:
+                raise RuntimeError(
+                    "the recording has almost no voice in it (high-band "
+                    f"energy {band_ratio:.5f}) -- the microphone the "
+                    "browser picked is probably muted, covered, or not the "
+                    "one being spoken into"
+                )
             # Display-side script restore: a traditional book sentence
             # gets its transcription back in traditional Han (SenseVoice
             # emits simplified even for Cantonese).  Scoring is
@@ -1925,7 +1949,7 @@ def _run_task(
             if comparison["score"] < 68 or comparison["fuzzy"]:
                 logging.getLogger(__name__).warning(
                     "shadowing take: source=%s engine=%s score=%s "
-                    "matched=%s fuzzy=%s total=%s peak=%s heard=%r wanted=%r",
+                    "matched=%s fuzzy=%s total=%s peak=%s hf=%s heard=%r wanted=%r",
                     source,
                     engine,
                     comparison["score"],
@@ -1933,6 +1957,7 @@ def _run_task(
                     comparison["fuzzy"],
                     comparison["total"],
                     "-" if peak is None else f"{peak:.4f}",
+                    "-" if band_ratio is None else f"{band_ratio:.5f}",
                     text[:80],
                     "".join(_clean_token(t) for t in tokens)[:80],
                 )

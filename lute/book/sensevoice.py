@@ -364,6 +364,42 @@ def peak_amplitude(audio_path):
     return float(np.abs(samples).max())
 
 
+def voice_band_ratio(audio_path):
+    """
+    How much of a clip's energy sits above the speech fundamentals, or
+    None when it cannot be decoded.
+
+    Ratio of the 1.2-8 kHz band to the 200-1200 Hz band, both on the same
+    samples the engine is handed.  Speech carries most of its intelligible
+    content -- the consonant bursts and the upper formants -- above 1 kHz,
+    so a healthy take sits somewhere around 0.01-0.1.  A take whose input
+    device is occluded (a folded-away headset boom, earbuds in a pocket,
+    a lid over the laptop mic) keeps the low buzz of the voice but loses
+    that band entirely, which is why the engine answers a whole word with
+    one mora: a spoken とけい comes back as "オッケ。" and a ハンカチ as
+    "は。".  Under ~0.001 (-30 dB) the clip is not a usable recording of
+    the learner at all.
+
+    None means "cannot tell" (undecodable, or no decoder installed), never
+    "muffled" -- the caller must not reject a take on a None.
+    """
+    try:
+        import numpy as np  # pylint: disable=import-outside-toplevel
+
+        sr, samples, _duration = _decode_16k_mono(audio_path)
+    except Exception:  # pylint: disable=broad-exception-caught
+        return None
+    if not samples.size:
+        return None
+    spectrum = np.abs(np.fft.rfft(samples * np.hanning(samples.size))) ** 2
+    freqs = np.fft.rfftfreq(samples.size, 1.0 / sr)
+    low = spectrum[(freqs >= 200) & (freqs < 1200)].sum()
+    high = spectrum[(freqs >= 1200) & (freqs < 8000)].sum()
+    if low <= 0:
+        return None
+    return float(high / low)
+
+
 def transcribe_clip(audio_path, lang_code):
     """
     Transcribe one short recording (shadowing takes).
