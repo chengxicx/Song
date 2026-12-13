@@ -48,7 +48,7 @@ import zipfile
 from io import BytesIO
 from urllib.parse import quote, unquote
 
-from bs4 import BeautifulSoup, NavigableString
+from bs4 import BeautifulSoup, NavigableString, Tag
 
 from lute.book.epub_css import scope_css
 from lute.book.epub_parser import (
@@ -117,6 +117,20 @@ _MAX_UNWRAP_DEPTH = 8
 
 # What one picture counts as, in the same units as PAGE_CHAR_BUDGET.
 _PICTURE_WEIGHT = 200
+
+# Opt-in marker for books that carry their own page boundaries (picture
+# books, illustrated readers): a container with this attribute is emitted as
+# one reader page regardless of its size, and is never merged with a
+# neighbour.  Ordinary EPUBs never set it, so their budget-based splitting
+# is unchanged.  A forced page is still tokenised as one unit, so it should
+# hold only as much text as is reasonable to load at once.
+_FORCE_PAGE_ATTR = "data-lute-page"
+
+
+def _is_forced_page(node):
+    "True when a node explicitly requests its own reader page."
+    return isinstance(node, Tag) and node.has_attr(_FORCE_PAGE_ATTR)
+
 
 # Elements whose content is only ever other blocks, so a page boundary
 # inside them is invisible to the book's own CSS.  Anything else -- a
@@ -613,6 +627,12 @@ def _page_layout(container, budget, wrappers=(), depth=0):
         size = 0
 
     for node in _significant_children(container):
+        if _is_forced_page(node):
+            # Explicit page boundary: keep this container whole, on its own
+            # page, and never fold it into the surrounding flow.
+            flush()
+            pages.append((wrappers, [node]))
+            continue
         if depth < _MAX_UNWRAP_DEPTH and _can_unwrap(node, budget):
             flush()
             pages.extend(_page_layout(node, budget, wrappers + (node,), depth + 1))
@@ -643,6 +663,11 @@ def _merge_pages(pages, budget):
             out.append((page_wrappers, list(nodes)))
             continue
         prev_wrappers, prev_nodes = out[-1]
+        # A forced page (or one next to it) is a hard boundary: never fold
+        # it into a neighbour, even when both would fit the budget.
+        if any(_is_forced_page(n) for n in prev_nodes + list(nodes)):
+            out.append((page_wrappers, list(nodes)))
+            continue
         if not _has_content(prev_nodes):
             # The furniture before a wrapper: it has no page of its own,
             # and it has to go *inside* the wrapper that follows, so the

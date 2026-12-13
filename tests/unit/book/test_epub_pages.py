@@ -255,3 +255,82 @@ def test_furniture_beside_one_big_wrapper_still_splits():
     assert "\n".join(text for _html, text in pages) == "\n".join(PARAGRAPHS)
     for page_html, _text in pages:
         assert 'class="main"' in page_html, "the book's wrapper comes with each page"
+
+
+def test_unmarked_small_blocks_still_merge():
+    """Without the opt-in marker, small blocks keep the old budget behaviour."""
+    body = BeautifulSoup(
+        "<body><div><p>one</p></div><div><p>two</p></div><div><p>three</p></div></body>",
+        "html.parser",
+    )
+    pages = _page_layout(body.body, PAGE_CHAR_BUDGET)
+    assert len(pages) == 1, "three tiny unmarked divs fold into one page"
+
+
+def test_forced_pages_each_own_page_and_never_merged():
+    """
+    A container with data-lute-page is a hard page boundary: it keeps its
+    own page no matter how small, and is not folded into its neighbours.
+    """
+    body = BeautifulSoup(
+        "<body>"
+        '<div data-lute-page="1"><p><img src="a.svg"/></p><p>page one</p></div>'
+        '<div data-lute-page="1"><p><img src="b.svg"/></p><p>page two</p></div>'
+        '<div data-lute-page="1"><p><img src="c.svg"/></p><p>page three</p></div>'
+        "</body>",
+        "html.parser",
+    )
+    pages = _page_layout(body.body, PAGE_CHAR_BUDGET)
+    assert len(pages) == 3
+    for _wrappers, nodes in pages:
+        assert len(nodes) == 1
+        assert nodes[0].has_attr("data-lute-page")
+
+    # And the split survives the full write path (split_page_file).
+    html = (
+        '<div class="epub-body">'
+        '<div data-lute-page="1"><p>page one</p></div>'
+        '<div data-lute-page="1"><p>page two</p></div>'
+        '<div data-lute-page="1"><p>page three</p></div>'
+        "</div>"
+    )
+    split = split_page_file(html)
+    assert len(split) == 3
+    assert [text for _h, text in split] == ["page one", "page two", "page three"]
+
+
+def test_forced_pages_import_as_one_reader_page_each(
+    app, app_context, english, client, tmp_path
+):
+    """
+    End to end: a chapter of forced picture-blocks imports as N pages, each
+    with its own markup and its own text -- the 1:1 illustration = page case.
+    """
+    blocks = "".join(
+        f'<div data-lute-page="1"><p><img src="images/p{i}.svg" alt=""/></p>'
+        f"<p>Sentence number {i} is here.</p></div>"
+        for i in range(1, 7)
+    )
+    chapter = f"<html><head><title>c</title></head><body>{blocks}</body></html>"
+    epub = make_epub(
+        {
+            "OEBPS/ch1.xhtml": chapter,
+            "OEBPS/images/p1.svg": "<svg/>",
+        },
+        [("ch1", "ch1.xhtml")],
+        title="Forced Book",
+    )
+    app.config["EPUB_STATIC_ROOT"] = str(tmp_path / "static")
+    data = {
+        "epub_file": (io.BytesIO(epub), "forced.epub"),
+        "language_id": str(english.id),
+        "epub_title": "Forced Book",
+        "chapters": json.dumps([0]),
+        "epub_reader_mode": "1",
+    }
+    resp = client.post(
+        "/book/import/epub", data=data, content_type="multipart/form-data"
+    )
+    assert resp.get_json()["success"] is True
+    book = db.session.query(DBBook).filter(DBBook.title.like("Forced Book%")).one()
+    assert book.page_count == 6, book.page_count
