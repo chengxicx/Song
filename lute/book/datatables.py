@@ -4,7 +4,11 @@ Show books in datatables.
 
 from lute.utils.data_tables import DataTablesSqliteQuery, supported_parser_type_criteria
 from lute.book.stats import difficulty_filter_sql, difficulty_sql_case
-from lute.book.sentence_stats import AI_EXPLAIN_PERCENT_SQL, SENTENCE_STATS_SQL
+from lute.book.sentence_stats import (
+    AI_EXPLAIN_PERCENT_SQL,
+    get_sentence_stats,
+    sentence_stats_join_sql,
+)
 from lute.book.series import configured_series_tags
 from lute.book.types import stored_book_type_filter_values
 
@@ -106,12 +110,14 @@ def _parser_criteria_sql():
 """
 
 
-def _flat_base_sql(archived, extra_where=""):
+def _flat_base_sql(archived, sentstats_sql, extra_where=""):
     """
     The standard (non-aggregated) book listing, without the language,
     tag, and new-word filters, which are appended by the caller.
     `extra_where` adds conditions into the main WHERE (used by the
     series union to exclude books carrying a series tag).
+    `sentstats_sql` is the LEFT JOIN fragment for the sentence counts
+    (see get_data_tables_list and sentence_stats).
     """
     difficulty_col = difficulty_sql_case("c.new_word_percent")
 
@@ -156,7 +162,7 @@ def _flat_base_sql(archived, extra_where=""):
     {_TEXTCOUNTS_SQL}
     LEFT OUTER JOIN bookstats c on c.BkID = b.BkID
     {_READPAGES_SQL}
-    {SENTENCE_STATS_SQL}
+    {sentstats_sql}
 
     LEFT OUTER JOIN (
         SELECT BtBkID as BkID, GROUP_CONCAT(T2Text, ', ') AS taglist
@@ -177,7 +183,7 @@ def _flat_base_sql(archived, extra_where=""):
     """
 
 
-def _series_union_base_sql(archived, series_tags):
+def _series_union_base_sql(archived, series_tags, sentstats_sql):
     """
     One row per series tag, UNION ALL the books without a series tag.
 
@@ -279,7 +285,7 @@ def _series_union_base_sql(archived, series_tags):
         {_LASTOPENED_SQL}
         {_TEXTCOUNTS_SQL}
         LEFT OUTER JOIN bookstats c on c.BkID = b.BkID
-        {SENTENCE_STATS_SQL}
+        {sentstats_sql}
         {_COMPLETED_SQL}
         WHERE b.BkArchived = {archived}
         {_parser_criteria_sql()}
@@ -288,7 +294,9 @@ def _series_union_base_sql(archived, series_tags):
     INNER JOIN languages L ON L.LgID = agg.lgid
     """
 
-    flat_branch = _flat_base_sql(archived, extra_where=not_series)
+    flat_branch = _flat_base_sql(
+        archived, sentstats_sql=sentstats_sql, extra_where=not_series
+    )
 
     return f"""
     SELECT * FROM (
@@ -371,11 +379,18 @@ def get_data_tables_list(parameters, is_archived, session):
     if type_filter:
         type_sql = f" and {_book_type_filter_sql('BookType', type_filter)}"
 
+    connection = session.connection()
+    # Sentence counts/explained counts are the expensive part of this
+    # listing; compute them once (cached while the db is unchanged) and
+    # join the precomputed rows instead of aggregating sentences inside
+    # every query/branch.  See lute/book/sentence_stats.py.
+    sentstats_sql = sentence_stats_join_sql(get_sentence_stats(connection))
+
     if use_series_aggregation:
-        base_sql = _series_union_base_sql(archived, series_tags)
+        base_sql = _series_union_base_sql(archived, series_tags, sentstats_sql)
         base_sql += language_filter + new_word_sql + type_sql
     else:
-        base_sql = _flat_base_sql(archived)
+        base_sql = _flat_base_sql(archived, sentstats_sql)
         # The flat query filters on the joined columns directly.
         if language_id != 0:
             base_sql += f" and LgID = {language_id}"
@@ -396,5 +411,4 @@ def get_data_tables_list(parameters, is_archived, session):
                 f")"
             )
 
-    connection = session.connection()
     return DataTablesSqliteQuery.get_data(base_sql, parameters, connection)

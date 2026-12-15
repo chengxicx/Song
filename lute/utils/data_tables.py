@@ -226,7 +226,13 @@ class DataTablesSqliteQuery:
                 return conn.execute(text(sql_dict[name]), prms)
 
             recordsTotal = runqry("recordsTotal", False).fetchone()[0]
-            recordsFiltered = runqry("recordsFiltered").fetchone()[0]
+            # With no search terms the filtered count is the same query
+            # as recordsTotal (where_and_params returns an empty where);
+            # don't scan the whole base query twice for identical numbers.
+            if sql_dict["recordsFiltered"].strip() == sql_dict["recordsTotal"].strip():
+                recordsFiltered = recordsTotal
+            else:
+                recordsFiltered = runqry("recordsFiltered").fetchone()[0]
             res = runqry("data")
             column_names = res.keys()
             # Convert each row into a dict, { fieldname: value ... }

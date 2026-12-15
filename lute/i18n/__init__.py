@@ -18,6 +18,7 @@ The language is the per-user setting "ui_language" ("en", "zh", "ja",
 lute.settings.current like every other user setting.
 """
 
+import hashlib
 import json
 import os
 import threading
@@ -37,6 +38,10 @@ _TRANSLATIONS_DIR = os.path.dirname(__file__)
 # lang -> {english source: translated string}
 _translations = {}
 _lock = threading.Lock()
+
+# lang -> (javascript source, content hash), for the cacheable UI
+# dictionary script (see translations_js_url).
+_js_assets = {}
 
 
 def language_codes():
@@ -78,6 +83,7 @@ def reload_translations():
     "Drop the cached dictionaries (used after editing the json files)."
     with _lock:
         _translations.clear()
+        _js_assets.clear()
 
 
 def t(key, lang=None):
@@ -130,3 +136,43 @@ def translations_for_js(lang=None):
     "The current language's dictionary as a JSON string for the frontend."
     lang = lang or current_language()
     return json.dumps(_load(lang), ensure_ascii=False)
+
+
+def _resolve_language(lang):
+    lang = lang or current_language()
+    return lang if lang in language_codes() else "en"
+
+
+def _js_asset(lang):
+    "Return (content, version) for the cacheable UI dictionary script."
+    lang = _resolve_language(lang)
+    with _lock:
+        cached = _js_assets.get(lang)
+    if cached is not None:
+        return cached
+    payload = json.dumps(_load(lang), ensure_ascii=False)
+    content = f"window.LUTE_I18N = {payload};\n"
+    version = hashlib.sha1(content.encode("utf-8")).hexdigest()[:10]
+    cached = (content, version)
+    with _lock:
+        _js_assets[lang] = cached
+    return cached
+
+
+def translations_js(lang=None):
+    """
+    The UI dictionary as a standalone JS file body.
+
+    base.html used to inline this 67KB JSON into every page, making the
+    dynamic (never CDN/browser-cached) HTML payload huge.  Served from
+    /i18n/ui-<lang>.js?v=<hash> with an immutable cache header instead,
+    it is fetched once per language per deploy.
+    """
+    return _js_asset(lang)[0]
+
+
+def translations_js_url(lang=None):
+    "Content-hashed immutable URL for the language's UI dictionary script."
+    lang = _resolve_language(lang)
+    _content, version = _js_asset(lang)
+    return f"/i18n/ui-{lang}.js?v={version}"

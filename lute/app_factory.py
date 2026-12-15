@@ -29,6 +29,7 @@ from flask import (
     send_file,
     jsonify,
     url_for,
+    abort,
 )
 from sqlalchemy.event import listens_for
 from sqlalchemy.pool import Pool, QueuePool
@@ -45,6 +46,7 @@ from lute.db.demo import Service as DemoService
 import lute
 import lute.utils.formutils
 from lute.utils import static_assets
+from lute.utils import asset_bundles
 from lute.book import types as book_types
 from lute.book import epub_paths
 
@@ -268,7 +270,7 @@ def _add_base_routes(app, app_config):
                 # English source strings (its fallback behavior).
                 "t": lute_i18n.t,
                 "i18n_lang": "en",
-                "i18n_dict_json": "{}",
+                "i18n_js_url": "",
             }
         us_repo = UserSettingRepository(db.session)
         bs = us_repo.get_backup_settings()
@@ -310,7 +312,7 @@ def _add_base_routes(app, app_config):
             "can_manage_server": mu_permissions.is_admin_request(),
             "t": lute_i18n.t,
             "i18n_lang": lute_i18n.current_language(),
-            "i18n_dict_json": lute_i18n.translations_for_js(),
+            "i18n_js_url": lute_i18n.translations_js_url(),
         }
         return ret
 
@@ -452,6 +454,38 @@ def _add_base_routes(app, app_config):
         # safely cache these files for a long time.
         response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
         return response
+
+    @app.route("/i18n/ui-<lang>.js")
+    def i18n_ui_js(lang):
+        """
+        Cacheable UI dictionary script (window.LUTE_I18N), replacing the
+        inline JSON base.html used to embed in every page.  The URL
+        carries a content hash (?v=...) and is served immutable.
+        """
+        if lang not in lute_i18n.language_codes():
+            abort(404)
+        response = make_response(lute_i18n.translations_js(lang))
+        response.headers["Content-Type"] = "application/javascript; charset=utf-8"
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        return response
+
+    def _bundle_response(name, ext):
+        "Serve a runtime asset bundle (see lute/utils/asset_bundles.py)."
+        bundle = asset_bundles.get_bundle(current_app.static_folder, name)
+        if bundle is None or bundle["ext"] != ext:
+            abort(404)
+        response = make_response(bundle["content"])
+        response.headers["Content-Type"] = bundle["content_type"]
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        return response
+
+    @app.route("/bundles/<name>.js")
+    def bundle_js(name):
+        return _bundle_response(name, "js")
+
+    @app.route("/bundles/<name>.css")
+    def bundle_css(name):
+        return _bundle_response(name, "css")
 
     @app.errorhandler(500)
     def _internal_server_error(e):  # pylint: disable=unused-argument
@@ -672,6 +706,13 @@ def _create_app(app_config, extra_config):
     app.jinja_env.globals["vstatic_js"] = static_assets.make_vstatic_js(
         app.static_folder,
         lambda filename: url_for("custom_js", filename=filename),
+    )
+
+    # bundle_url('vendor-js') -> '/bundles/vendor-js.js?v=<content hash>'.
+    # Runtime-concatenated asset bundles (see lute/utils/asset_bundles.py):
+    # same immutable contract as vstatic, fewer requests per page.
+    app.jinja_env.globals["bundle_url"] = lambda name: asset_bundles.bundle_url(
+        app.static_folder, name
     )
 
     # The single book-type registry (lute.book.types): base.html injects

@@ -171,6 +171,52 @@ def test_settings_form_labels_and_choices_are_translated(app, app_context):
         current_settings().pop("ui_language", None)
 
 
+def test_translations_js_is_a_cacheable_external_script(app, app_context):
+    """
+    The UI dictionary is served as a versioned, immutable static script
+    instead of being inlined into every page's HTML.
+    """
+    content = i18n.translations_js("zh")
+    assert content.startswith("window.LUTE_I18N = ")
+    payload = json.loads(content[len("window.LUTE_I18N = ") :].rstrip().rstrip(";"))
+    assert payload["Settings"] == "设置"
+    zh_url = i18n.translations_js_url("zh")
+    assert re.fullmatch(r"/i18n/ui-zh\.js\?v=[0-9a-f]{10}", zh_url)
+    assert i18n.translations_js_url("zh") == zh_url
+    # A bogus language falls back to English rather than 404'ing/raising.
+    assert i18n.translations_js_url("bogus") == i18n.translations_js_url("en")
+
+    client = app.test_client()
+    resp = client.get(zh_url)
+    assert resp.status_code == 200
+    assert "application/javascript" in resp.headers["Content-Type"]
+    assert "immutable" in resp.headers["Cache-Control"]
+    assert "max-age=31536000" in resp.headers["Cache-Control"]
+    assert b"window.LUTE_I18N = " in resp.data
+    assert client.get("/i18n/ui-bogus.js").status_code == 404
+
+
+def test_pages_reference_external_i18n_script_not_inline_dict(app, app_context):
+    "Chinese pages load the versioned script; English pages need neither."
+    client = app.test_client()
+    client.get("/")
+    from lute.settings.current import current_settings
+
+    try:
+        current_settings()["ui_language"] = "zh"
+        html = client.get("/settings/index").data.decode("utf-8")
+        assert "/i18n/ui-zh.js?v=" in html
+        assert "window.LUTE_I18N = {" not in html
+        # The tiny fallback shim stays inline.
+        assert "window.I18N = {" in html
+    finally:
+        current_settings().pop("ui_language", None)
+
+    html_en = client.get("/settings/index").data.decode("utf-8")
+    assert "/i18n/ui-en.js" not in html_en
+    assert "window.I18N = {" in html_en
+
+
 def test_shortcuts_page_descriptions_are_translated(app, app_context):
     "The shortcuts page translates its hotkey descriptions and categories."
     client = app.test_client()

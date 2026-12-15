@@ -100,6 +100,48 @@ def test_multiple_search_terms(basesql, parameters):
     assert actual == expected
 
 
+def test_get_data_skips_duplicate_count_when_no_search(parameters):
+    """
+    With no search terms recordsFiltered == recordsTotal, so get_data
+    must not run the full base query a second time for the same count.
+    """
+    from sqlalchemy import create_engine, event, text
+
+    engine = create_engine("sqlite://")
+    statements = []
+    params = dict(parameters, start="0", length="50")
+
+    @event.listens_for(engine, "before_cursor_execute")
+    def _record(conn, cursor, statement, parameters, context, executemany):
+        if statement.strip().lower().startswith("select"):
+            statements.append(statement)
+
+    with engine.begin() as conn:
+        conn.execute(text("create table Cats (CatID int, Color text, Food text)"))
+        conn.execute(
+            text("insert into Cats values (1, 'red', 'fish'), (2, 'blue', 'milk')")
+        )
+        base_sql = "select CatID, Color, Food from Cats"
+
+        statements.clear()
+        result = DataTablesSqliteQuery.get_data(base_sql, params, conn)
+        assert result["recordsTotal"] == 2
+        assert result["recordsFiltered"] == 2
+        assert len(result["data"]) == 2
+        assert len(statements) == 2, (
+            "expected recordsTotal + data only, got: %s" % statements
+        )
+
+        # With a search term the filtered count differs, so it runs too.
+        searched = dict(params, search={"value": "red", "regex": False})
+        statements.clear()
+        result = DataTablesSqliteQuery.get_data(base_sql, searched, conn)
+        assert result["recordsTotal"] == 2
+        assert result["recordsFiltered"] == 1
+        assert len(result["data"]) == 1
+        assert len(statements) == 3
+
+
 def test_search_regex_markers(basesql, parameters):
     "^ or $ has special meaning in the searches."
 

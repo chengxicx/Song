@@ -2,9 +2,11 @@
 <html>
   <head>
     <script>
-      window.LUTE_I18N = {{ i18n_dict_json|safe }};
-      window.I18N = { t: function(k) { return (window.LUTE_I18N && window.LUTE_I18N[k]) || k; } };
+      window.I18N = { t: function(k) { var d = window.LUTE_I18N; return (d && d[k]) || k; } };
     </script>
+    {% if i18n_lang != 'en' and i18n_js_url %}
+    <script type="text/javascript" src="{{ i18n_js_url }}"></script>
+    {% endif %}
     <meta http-equiv="content-type" content="text/html; charset=utf-8" />
     <title>{{ t('Form') }}</title>
     

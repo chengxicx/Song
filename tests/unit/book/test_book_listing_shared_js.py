@@ -31,6 +31,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.abspath(os.path.join(_HERE, "..", "..", ".."))
 _HARNESS = os.path.join(_HERE, "book_listing_js_harness.js")
 _MODULE = os.path.join(_ROOT, "lute", "static", "js", "book-listing-shared.js")
+_PAGE_MODULE = os.path.join(_ROOT, "lute", "static", "js", "book-listing.js")
 _HOME_TEMPLATE = os.path.join(_ROOT, "lute", "templates", "book", "tablelisting.html")
 
 _FILTER_FUNCTIONS = ("setTagFilter", "setNewWordFilter", "setTypeFilter")
@@ -82,17 +83,26 @@ def test_the_shared_file_still_provides_defaults():
     assert result["calls"] == [], "a default must not do anything"
 
 
-def test_the_home_page_is_still_the_deferred_load_that_needs_the_guard():
+def test_the_home_page_still_loads_the_shared_script_before_its_page_script():
     """
-    The guard above only matters because of this order.  If the home page
-    stops deferring the shared file the test still passes (the guard is
-    order-independent), but the two facts belong together, so pin both.
+    The guard above matters because of this order: both scripts are
+    deferred, so they execute in document order -- shared first (guarded
+    no-op defaults), then the page script whose top-level function
+    declarations replace those defaults with the real setters.  The page
+    script lives in static/js/book-listing.js (extracted from the template
+    so it is a cacheable static file rather than inline HTML).
     """
     with open(_HOME_TEMPLATE, encoding="utf-8") as f:
         html = f.read()
     idx = html.index("js/book-listing-shared.js")
     tag = html[html.rindex("<script", 0, idx) : html.index(">", idx)]
     assert "defer" in tag, f"shared listing JS is no longer deferred: {tag!r}"
+    page_idx = html.index("vstatic_js('book-listing.js')")
+    assert page_idx > idx, "the home page page-script must load after the shared script"
+    page_tag = html[html.rindex("<script", 0, page_idx) : html.index(">", page_idx)]
+    assert "defer" in page_tag, f"page listing JS is no longer deferred: {page_tag!r}"
+    with open(_PAGE_MODULE, encoding="utf-8") as f:
+        js = f.read()
     assert (
-        html.index("function setTagFilter") > idx
-    ), "the home page no longer defines setTagFilter after the shared script"
+        "function setTagFilter" in js
+    ), "the home page script no longer defines its own filter setters"

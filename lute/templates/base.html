@@ -4,11 +4,16 @@
   <title>{% block title %}Song{% endblock %}</title>
 
   {# UI language dictionary (lute/i18n): English source -> translated
-     string, empty for English.  I18N.t(key) falls back to the key. #}
+     string.  Served as a content-hashed, immutably cacheable script
+     (/i18n/ui-<lang>.js?v=...) instead of inlining ~67KB into every
+     page; English has no dictionary so no extra request is made.
+     I18N.t(key) falls back to the English source. #}
   <script>
-    window.LUTE_I18N = {{ i18n_dict_json|safe }};
-    window.I18N = { t: function(k) { return (window.LUTE_I18N && window.LUTE_I18N[k]) || k; } };
+    window.I18N = { t: function(k) { var d = window.LUTE_I18N; return (d && d[k]) || k; } };
   </script>
+  {% if i18n_lang != 'en' and i18n_js_url %}
+  <script type="text/javascript" src="{{ i18n_js_url }}"></script>
+  {% endif %}
 
   {# Base URL — MUST be the first element in <head> so the browser's preload
      scanner resolves all relative sub-resource URLs (CSS, JS, images) against
@@ -64,15 +69,13 @@
      jQuery UI is NOT skipped: lute.js calls $.fn.tooltip() for the term
      popup on the reading page. #}
   {% set _reading_page = (request.endpoint or '').startswith('read.') %}
-  <link rel="stylesheet" type="text/css" href="{{ vstatic('vendor/jquery/jquery-ui.css') }}" />
+  {# Bundled stylesheets (lute/utils/asset_bundles.py): listing vendor
+     styles first, then the core bundle, preserving the original
+     vendor-before-styles.css cascade order. #}
   {% if not _reading_page %}
-  <link rel="stylesheet" type="text/css" href="{{ vstatic('vendor/tagify/tagify.css') }}" />
-  <link rel="stylesheet" type="text/css" href="{{ vstatic('vendor/tagify/tagify_overrides.css') }}" />
-  <link rel="stylesheet" type="text/css" href="{{ vstatic('vendor/datatables/datatables.min.css') }}" />
+  <link rel="stylesheet" type="text/css" href="{{ bundle_url('listing-css') }}" />
   {% endif %}
-  <link rel="stylesheet" type="text/css" href="{{ vstatic('css/styles.css') }}" />
-  <link rel="stylesheet" type="text/css" href="{{ vstatic('css/player-styles.css') }}" />
-  <link rel="stylesheet" type="text/css" href="{{ vstatic('css/review.css') }}" />
+  <link rel="stylesheet" type="text/css" href="{{ bundle_url('core-css') }}" />
 
   {# Content-addressed theme css: the ?v= hash changes whenever the
      theme changes, so the response can be cached effectively forever.
@@ -87,39 +90,18 @@
   {% block preloadassets %}{% endblock %}
 
   {# jQuery stays parser-blocking: several pages run top-level $() inline
-   code at parse time.  It is one cached file; the heavy vendors below are
-   the ones worth deferring. #}
+   code at parse time.  Everything else is bundled (fewer round trips,
+   same immutable content-hash caching) and deferred. #}
   <script type="text/javascript" src="{{ vstatic('vendor/jquery/jquery.js') }}" charset="utf-8"></script>
-  <script type="text/javascript" src="{{ vstatic('vendor/jquery/jquery.scrollTo.min.js') }}" defer charset="utf-8"></script>
-  <script type="text/javascript" src="{{ vstatic('vendor/jquery/jquery-ui.min.js') }}"  defer charset="utf-8"></script>
-  {% if not _reading_page %}
-  <script type="text/javascript" src="{{ vstatic('vendor/jquery/jquery.jeditable.mini.js') }}" defer charset="utf-8"></script>
-  <script type="text/javascript" src="{{ vstatic('vendor/tagify/tagify.min.js') }}" defer charset="utf-8"></script>
-  <script type="text/javascript" src="{{ vstatic('vendor/tagify/tagify.polyfills.min.js') }}" defer charset="utf-8"></script>
-  <script type="text/javascript" src="{{ vstatic('vendor/datatables/datatables.min.js') }}" defer charset="utf-8"></script>
-  <script type="text/javascript" src="{{ vstatic('vendor/datatables/datatables.button.download.js') }}" defer charset="utf-8"></script>
+  {% if _reading_page %}
+  <script type="text/javascript" src="{{ bundle_url('vendor-reading-js') }}" defer charset="utf-8"></script>
+  {% else %}
+  <script type="text/javascript" src="{{ bundle_url('vendor-js') }}" defer charset="utf-8"></script>
   {% endif %}
-  <script type="text/javascript" src="{{ vstatic('vendor/jquery/jquery.hoverIntent.js') }}" defer charset="utf-8"></script>
 
-  <!-- HTMX + Alpine.js: progressive enhancement for partial-page interactions
-       and reactive UI state. Loaded before the custom scripts so they can use
-       htmx.* / Alpine. They coexist with jQuery (used by DataTables, tooltips,
-       jPlayer, etc.). -->
-  <script type="text/javascript" src="{{ vstatic('vendor/htmx/htmx.min.js') }}" defer charset="utf-8"></script>
-  <script type="text/javascript" src="{{ vstatic('vendor/alpine/alpine.min.js') }}" defer charset="utf-8"></script>
-
-  <!-- Lute's own JS: vstatic_js() adds ?v=<content hash>, so editing a
-       file changes its URL and the year-long immutable cache is busted
-       without anyone having to remember a version bump. -->
-  <script type="text/javascript" src="{{ vstatic_js('lute-hotkey-utils.js') }}" defer charset="utf-8"></script>
-  <script type="text/javascript" src="{{ vstatic_js('lute-popups.js') }}" defer charset="utf-8"></script>
-  <script type="text/javascript" src="{{ vstatic_js('lute.js') }}" defer charset="utf-8"></script>
-  <script type="text/javascript" src="{{ vstatic_js('lute-tooltip.js') }}" defer charset="utf-8"></script>
-  <script type="text/javascript" src="{{ vstatic_js('lute-cursor.js') }}" defer charset="utf-8"></script>
-  <script type="text/javascript" src="{{ vstatic_js('lute-touch.js') }}" defer charset="utf-8"></script>
-  <script type="text/javascript" src="{{ vstatic_js('lute-commands.js') }}" defer charset="utf-8"></script>
-  <script type="text/javascript" src="{{ vstatic_js('lute-anki.js') }}" defer charset="utf-8"></script>
-  <script type="text/javascript" src="{{ vstatic_js('lute-review.js') }}" defer charset="utf-8"></script>
+  <!-- Lute's own base JS in one deferred bundle; the bundle URL changes
+       whenever any of its source files changes. -->
+  <script type="text/javascript" src="{{ bundle_url('lute-base-js') }}" defer charset="utf-8"></script>
 
   <script type="text/javascript">
     const LUTE_USER_SETTINGS = {{ user_settings | safe }}
