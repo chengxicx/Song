@@ -140,6 +140,61 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* YouTube chrome suppression: captions + paused overlay               */
+  /* ------------------------------------------------------------------ */
+
+  // YouTube's embedded player paints its own chrome over the video even
+  // with controls=0: automatic / translated captions, and -- before
+  // playback, on pause (including the sentence auto-pause) and at the end
+  // -- the title, channel avatar, share / watch later / "more videos" bar
+  // and logo.  None of that belongs in the reading player, and it lives
+  // inside a cross-origin iframe, so CSS cannot reach it.
+  //
+  // Captions: cc_load_policy=0 only says "use the viewer's YouTube
+  // preference", which leaves captions on for anyone who enabled them.
+  // Tearing the captions module down through the IFrame API is what
+  // actually forces them off; it is re-asserted on state changes because
+  // the module can be (re)loaded asynchronously after ready.
+  function ytDisableCaptions(api) {
+    var p = api.player();
+    if (!p) return;
+    // Clear the selected track first (in case that alone turns CC off),
+    // then tear the captions module down so a default/auto-translated
+    // track cannot be loaded again.
+    try {
+      if (typeof p.setOption === "function") {
+        p.setOption("captions", "track", {});
+      }
+    } catch (e) { /* ignore */ }
+    try {
+      if (typeof p.unloadModule === "function") p.unloadModule("captions");
+    } catch (e) { /* ignore */ }
+  }
+
+  // The pause cover (templates/read/youtube_player.html) is an opaque
+  // layer above the iframe.  While it is visible it hides YouTube's paused
+  // chrome and carries our own play button; it is shown for every
+  // non-playing state (unstarted, paused, ended) and hidden once playback
+  // is actually running.  BUFFERING keeps the cover as it was so a stall
+  // mid-playback does not flash the poster.
+  function ytUpdatePauseCover(api, state) {
+    var cover = document.getElementById("yt-player-pause-cover");
+    if (!cover) return;
+    if (state === PS.BUFFERING) return;
+    cover.hidden = state === PS.PLAYING;
+  }
+
+  function bindPauseCover(api) {
+    var cover = document.getElementById("yt-player-pause-cover");
+    if (!cover) return;
+    cover.addEventListener("click", function (e) {
+      e.preventDefault();
+      if (!api.isReady() || !api.player()) return;
+      api.player().playVideo();
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
   /* Backend: YouTube IFrame API                                         */
   /* ------------------------------------------------------------------ */
 
@@ -162,8 +217,31 @@
         controls: 0,
         modestbranding: 1,
         iv_load_policy: 3,
+        cc_load_policy: 0,
       },
-      events: api.backendHandlers,
+      events: {
+        onReady: function (e) {
+          ytDisableCaptions(api);
+          var cover = document.getElementById("yt-player-pause-cover");
+          if (cover) cover.classList.remove("yt-player-pause-cover--loading");
+          api.backendHandlers.onReady(e);
+          var state = PS.UNSTARTED;
+          try {
+            if (e.target && typeof e.target.getPlayerState === "function")
+              state = e.target.getPlayerState();
+          } catch (err) { /* ignore */ }
+          ytUpdatePauseCover(api, state);
+        },
+        onStateChange: function (e) {
+          ytDisableCaptions(api);
+          api.backendHandlers.onStateChange(e);
+          ytUpdatePauseCover(api, e.data);
+        },
+        onApiChange: function () {
+          ytDisableCaptions(api);
+        },
+        onError: api.backendHandlers.onError,
+      },
     }));
     return true;
   }
@@ -425,6 +503,7 @@
 
     api.buildTranscript();
     api.bindControls();
+    bindPauseCover(api);
     api.bindSubtitleInteractions();
     // Settle the strip's height (from the book's cues) before the reading
     // page loads its text and re-flows it into screen groups: the text

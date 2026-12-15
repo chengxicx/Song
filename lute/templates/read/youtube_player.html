@@ -28,6 +28,25 @@
 
   <div class="yt-player-video-wrap">
     <div id="yt-player"></div>
+    {# Opaque cover over the YouTube iframe while playback is not running.
+       YouTube's embedded player paints its own paused chrome (title,
+       channel avatar, share / watch later / "more videos", logo) inside
+       the cross-origin iframe before playback, on pause (including the
+       sentence auto-pause) and at the end; CSS cannot reach in there, so
+       this cover hides it behind our own play button.  Clicking it
+       resumes playback; youtube-player.js toggles it on state changes. #}
+    <button type="button" class="yt-player-pause-cover yt-player-pause-cover--loading" id="yt-player-pause-cover"
+            title="{{ t('Play / pause') }}" aria-label="{{ t('Play / pause') }}">
+      {% if youtube_video_id %}
+      <img class="yt-player-pause-poster" id="yt-player-pause-poster"
+           src="https://i.ytimg.com/vi/{{ youtube_video_id }}/maxresdefault.jpg"
+           alt="" aria-hidden="true"
+           onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='https://i.ytimg.com/vi/{{ youtube_video_id }}/hqdefault.jpg';}">
+      {% endif %}
+      <span class="yt-player-pause-play" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg>
+      </span>
+    </button>
     <div class="yt-player-loading" id="yt-player-loading">{{ t('Loading player...') }}</div>
   </div>
   {% elif book_type == "video" %}

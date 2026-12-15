@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>youtube pause cover harness</title>
+<!-- The real reader player (media-player-base.js + youtube-player.js)
+     with a stubbed YouTube IFrame API.
+
+     YouTube's embedded player paints its own paused chrome inside the
+     cross-origin iframe (title / avatar / share / watch later / "more
+     videos" / logo) whenever playback is not running, and shows its own
+     automatic captions.  The player now disables the captions module
+     through the IFrame API and covers the iframe with an opaque pause
+     cover while not playing.  This harness pins that plumbing down:
+     playerVars, caption teardown calls, and cover visibility across the
+     player states. -->
+<link rel="stylesheet" href="../../lute/static/css/player-styles.css">
+</head>
+<body>
+<div class="youtube-player-container" id="yt-player-container">
+  <div class="yt-player-video-wrap">
+    <div id="yt-player"></div>
+    <button type="button" class="yt-player-pause-cover yt-player-pause-cover--loading" id="yt-player-pause-cover"
+            title="Play / pause" aria-label="Play / pause">
+      <img class="yt-player-pause-poster" id="yt-player-pause-poster"
+           src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+           alt="" aria-hidden="true">
+      <span class="yt-player-pause-play" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg>
+      </span>
+    </button>
+    <div class="yt-player-loading" id="yt-player-loading">Loading player...</div>
+  </div>
+
+  <div class="yt-player-controls">
+    <div class="yt-controls-left">
+      <button id="yt-prev-cue-btn" class="audio-button yt-cue-btn"></button>
+      <button id="yt-play-btn" class="audio-button yt-play-btn"></button>
+      <button id="yt-next-cue-btn" class="audio-button yt-cue-btn"></button>
+    </div>
+    <div class="yt-timeline-wrap">
+      <input type="range" class="yt-timeline" id="yt-timeline" max="1000" value="0" step="0.1" />
+      <div class="yt-time-display">
+        <span id="yt-current-time">0:00</span>
+        <span>/</span>
+        <span id="yt-duration">0:00</span>
+      </div>
+    </div>
+    <div class="yt-controls-right">
+      <div class="yt-settings-wrap">
+        <button id="yt-settings-btn" class="audio-button yt-cue-btn" type="button"></button>
+        <div id="yt-settings-dropdown" class="yt-settings-dropdown" hidden>
+          <label class="yt-settings-option">
+            <input type="checkbox" id="yt-audio-mode-cb">
+            <span>Audio only</span>
+          </label>
+        </div>
+      </div>
+      <button id="yt-shadowing-btn" class="yt-toggle-btn" type="button"></button>
+      <div id="yt-playback-rate-container">
+        <button id="yt-rate-dec" class="audio-button yt-rate-btn"><span>−</span></button>
+        <div id="yt-rate-indicator">1</div>
+        <button id="yt-rate-inc" class="audio-button yt-rate-btn"><span>+</span></button>
+      </div>
+      <button id="yt-loop-btn" class="yt-toggle-btn"></button>
+      <button id="yt-autopause-btn" class="yt-toggle-btn"></button>
+      <button id="yt-fullscreen-btn" class="yt-toggle-btn"></button>
+      <button id="yt-transcript-btn" class="yt-transcript-btn">Transcript</button>
+    </div>
+    <button type="button" class="player-expand-btn"></button>
+  </div>
+
+  <div class="yt-scrolling-subtitle" id="yt-scrolling-subtitle">
+    <div class="yt-scrolling-subtitle-inner" id="yt-scrolling-subtitle-inner"></div>
+  </div>
+
+  <div class="yt-transcript" id="yt-transcript" style="display: none">
+    <div class="yt-transcript-list" id="yt-transcript-list"></div>
+  </div>
+</div>
+
+<script>
+  window.I18N = { t: (s) => s };
+  // Transcript rows wire click handling through this global from
+  // lute-cursor.js (not loaded in the harness).
+  window.bind_line_click = function () {};
+  window.LUTE_YT_DATA = {
+    videoId: "abc123",
+    audioUrl: null,
+    backend: null,
+    cues: [{ start: 0, end: 5, text: "Hello" }],
+    words: [],
+    bookId: 1,
+    startPos: 0,
+    langId: 1,
+  };
+
+  // The fake YT.Player: records what the player asks of it and lets the
+  // harness fire the IFrame API events (onReady / onStateChange / ...).
+  window.__ytCalls = [];
+  window.__ytOpts = null;
+  window.__ytEvents = null;
+  window.__ytState = -1; // UNSTARTED
+  window.__ytPlayer = null;
+
+  window.YT = {
+    Player: function (elId, opts) {
+      window.__ytOpts = opts;
+      window.__ytEvents = opts.events || {};
+      var calls = window.__ytCalls;
+      var self = {
+        elId: elId,
+        getDuration: function () { return 60; },
+        getPlayerState: function () { return window.__ytState; },
+        getCurrentTime: function () { return 0; },
+        getPlaybackRate: function () { return 1; },
+        setPlaybackRate: function () {},
+        getVideoLoadedFraction: function () { return 0; },
+        seekTo: function () {},
+        playVideo: function () { calls.push(["playVideo"]); },
+        pauseVideo: function () { calls.push(["pauseVideo"]); },
+        unloadModule: function (name) { calls.push(["unloadModule", name]); },
+        setOption: function (mod, opt, val) {
+          calls.push(["setOption", mod, opt, val]);
+        },
+      };
+      window.__ytPlayer = self;
+      return self;
+    },
+  };
+  window.YT_IS_READY = true;
+</script>
+<script src="../../lute/static/vendor/jquery/jquery.js"></script>
+<script>
+  // The player fetches subtitle words through $.ajax on init; stub it out.
+  $.ajax = function () {
+    return {
+      done: function () { return this; },
+      fail: function () { return this; },
+    };
+  };
+</script>
+<script src="../../lute/static/js/media-player-base.js"></script>
+<script src="../../lute/static/js/youtube-player.js"></script>
+</body>
+</html>

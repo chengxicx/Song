@@ -579,6 +579,54 @@ def test_read_page_passes_youtube_data(app, app_context, english, client):
     assert "Hello world." in content
     assert "This is a test subtitle." in content
 
+    # The opaque pause cover lives inside the video wrap (so it also
+    # covers the iframe in fullscreen) and uses the video's own poster,
+    # with hqdefault as the fallback when maxresdefault is missing.
+    wrap = content[content.index('class="yt-player-video-wrap"') :]
+    wrap = wrap[: wrap.index('id="yt-player-loading"')]
+    assert 'id="yt-player-pause-cover"' in wrap
+    assert "https://i.ytimg.com/vi/J7BXhKSqH6o/maxresdefault.jpg" in wrap
+    assert "https://i.ytimg.com/vi/J7BXhKSqH6o/hqdefault.jpg" in wrap
+
+
+def test_youtube_player_suppresses_captions_and_paused_chrome():
+    """
+    YouTube's embedded player paints its own captions and paused chrome
+    (title / avatar / share / watch later / more videos / logo) inside the
+    cross-origin iframe.  The player must tear the captions module down and
+    toggle the opaque pause cover on the IFrame API state changes; a
+    missing call site would silently bring the clutter back.
+    """
+    import os
+
+    import lute
+
+    root = os.path.dirname(lute.__file__)
+    with open(
+        os.path.join(root, "static", "js", "youtube-player.js"), encoding="utf-8"
+    ) as f:
+        js = f.read()
+    with open(
+        os.path.join(root, "static", "css", "player-styles.css"), encoding="utf-8"
+    ) as f:
+        css = f.read()
+
+    assert "cc_load_policy: 0" in js
+    assert 'unloadModule("captions")' in js
+    assert 'setOption("captions", "track", {})' in js
+    assert "onApiChange" in js, "late-loaded captions module must be torn down"
+    assert "ytUpdatePauseCover(api, state)" in js
+    assert "ytUpdatePauseCover(api, e.data)" in js
+
+    # The cover's flex display would beat the UA [hidden] rule without
+    # its own [hidden] rule; it must also stack above the iframe and below
+    # the loading overlay (which is a following sibling).
+    assert ".yt-player-pause-cover[hidden]" in css
+    cover_rule = css[css.index(".yt-player-pause-cover {") :]
+    cover_rule = cover_rule[: cover_rule.index("}")]
+    assert "z-index: 2" in cover_rule
+    assert ".yt-player-pause-cover ~ .yt-player-loading" in css
+
 
 def test_import_webpage_form_renders_youtube_fields(app, app_context, english, client):
     "The import page has a language selector and a youtube form."
