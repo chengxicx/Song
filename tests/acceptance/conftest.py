@@ -334,9 +334,19 @@ def when_set_book_table_filter(luteclient, filt):
     srch = p.locator(".dt-search input").first
     # The search box is collapsed (width 0) until the magnifier toggle is
     # clicked; Playwright fill() needs a visible element, so expand it first.
+    #
+    # Wait for the toolbar mover to settle the search box into the top bar
+    # first: it relocates .dt-search ~120ms after DataTables creates it, and
+    # moving a focused element blurs it -- the blur handler then collapses an
+    # empty search box, undoing the toggle click.  With the bundled assets the
+    # page load finishes fast enough that the click can land inside that
+    # window (seen on CI as Locator.fill: element is not visible).
+    p.locator("#top-toolbar-placeholder .dt-search").first.wait_for(
+        state="attached", timeout=_NAV_TIMEOUT
+    )
     if not srch.is_visible():
         p.locator(".dt-search__toggle").first.click()
-        time.sleep(0.1)
+    srch.wait_for(state="visible", timeout=_NAV_TIMEOUT)
     srch.fill(filt)
     time.sleep(0.2)
 
