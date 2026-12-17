@@ -158,15 +158,21 @@ def _signature(static_folder, files):
 def get_bundle(static_folder, name):
     """
     Return {"content": bytes, "content_type": str, "ext": str,
-    "version": str} for a bundle, or None if the name is unknown.
+    "version": str} for a bundle, or None if the name is unknown or
+    any source file is missing.
 
     Rebuilds when any source file's mtime/size changes.
     """
     spec = BUNDLES.get(name)
     if spec is None:
         return None
+    if not static_folder:
+        return None
     key = (os.path.abspath(static_folder), name)
-    signature = _signature(static_folder, spec["files"])
+    try:
+        signature = _signature(static_folder, spec["files"])
+    except OSError:
+        return None
     with _cache_lock:
         cached = _cache.get(key)
         if cached is not None and cached[0] == signature:
@@ -189,8 +195,17 @@ def bundle_url(static_folder, name):
     """
     Versioned URL for a bundle, e.g. /bundles/core-css.css?v=<hash>.
     Raises KeyError for an unknown bundle name (template bug).
+
+    A known bundle whose source files are missing (e.g. the app's
+    static_folder has been pointed at a scratch directory) gets a
+    placeholder ?v=0 URL rather than an exception, so rendering a page
+    never blows up on a missing asset -- same contract as vstatic().
     """
+    spec = BUNDLES.get(name)
+    if spec is None:
+        raise KeyError(f"unknown asset bundle: {name}")
     bundle = get_bundle(static_folder, name)
     if bundle is None:
-        raise KeyError(f"unknown asset bundle: {name}")
+        ext = _TYPES[spec["type"]][0]
+        return f"/bundles/{name}.{ext}?v=0"
     return f"/bundles/{name}.{bundle['ext']}?v={bundle['version']}"

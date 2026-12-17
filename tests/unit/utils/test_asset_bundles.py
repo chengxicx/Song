@@ -95,6 +95,23 @@ def test_unknown_bundle_is_none_and_url_raises(tmp_path):
         asset_bundles.bundle_url(str(tmp_path), "does-not-exist")
 
 
+def test_missing_sources_yield_placeholder_url_instead_of_raising(tmp_path):
+    """
+    A scratch static folder (tests redirect app.static_folder to isolate
+    uploads) has no vendor files; rendering a page must still work.
+    """
+    assert asset_bundles.get_bundle(str(tmp_path), "core-css") is None
+    assert (
+        asset_bundles.bundle_url(str(tmp_path), "core-css")
+        == "/bundles/core-css.css?v=0"
+    )
+    assert (
+        asset_bundles.bundle_url(str(tmp_path), "lute-base-js")
+        == "/bundles/lute-base-js.js?v=0"
+    )
+    assert asset_bundles.bundle_url(None, "core-css") == "/bundles/core-css.css?v=0"
+
+
 def test_bundle_routes_serve_immutable_cache_headers(app):
     client = app.test_client()
     resp = client.get("/bundles/core-css.css")
