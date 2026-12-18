@@ -8,7 +8,11 @@ title order with a continue-reading shortcut.
 import json
 import re
 
-from lute.book.sentence_stats import AI_EXPLAIN_PERCENT_SQL, SENTENCE_STATS_SQL
+from lute.book.sentence_stats import (
+    AI_EXPLAIN_PERCENT_SQL,
+    get_sentence_stats,
+    sentence_stats_join_sql,
+)
 from lute.book.stats import get_difficulty_label
 from lute.db import db
 from lute.models.repositories import MissingUserSettingKeyException
@@ -37,7 +41,7 @@ def series_tag_for_book(session, book):
     return next((st for st in configured_series_tags(session) if st in tag_texts), None)
 
 
-_SERIES_BOOKS_SQL = f"""
+_SERIES_OVERVIEW_TEMPLATE = """
 SELECT
     b.BkID AS BkID,
     b.BkTitle AS BkTitle,
@@ -54,7 +58,7 @@ SELECT
     c.status_distribution AS StatusDistribution,
     COALESCE(sentstats.sentencecount, 0) AS SentenceCount,
     COALESCE(sentstats.explainedcount, 0) AS AiExplainedCount,
-    {AI_EXPLAIN_PERCENT_SQL} AS AiExplainPercent,
+    {ai_explain_percent} AS AiExplainPercent,
     CASE WHEN completed_books.BkID IS NULL THEN 0 ELSE 1 END AS IsCompleted,
     b.BkBookType AS BookType
 FROM books b
@@ -75,7 +79,7 @@ LEFT OUTER JOIN (
     group by TxBkID
 ) readpages on readpages.BkID = b.BkID
 LEFT OUTER JOIN bookstats c on c.BkID = b.BkID
-{SENTENCE_STATS_SQL}
+{sentstats_sql}
 LEFT OUTER JOIN (
     SELECT BtBkID as BkID, GROUP_CONCAT(T2Text, ', ') AS taglist
     FROM
@@ -106,6 +110,18 @@ WHERE b.BkID in (
 AND (:lgid IS NULL OR b.BkLgID = :lgid)
 ORDER BY b.BkArchived, b.BkTitle COLLATE NOCASE
 """
+
+
+def _series_books_sql(sentstats_sql):
+    """
+    Build the overview query with the precomputed sentence/AI-explain
+    stats fragment (same JOIN shape/alias as the old inline stats join,
+    so the selected columns stay identical; see lute/book/sentence_stats.py).
+    """
+    return _SERIES_OVERVIEW_TEMPLATE.format(
+        ai_explain_percent=AI_EXPLAIN_PERCENT_SQL,
+        sentstats_sql=sentstats_sql,
+    )
 
 
 def _natural_title_key(title):
@@ -201,8 +217,11 @@ def get_series_overview(session, tagtext, lgid=None):
     DataTable on the overview page (BkID/BkTitle/... keys, mirroring
     the home book table's row shape), plus a few display-only fields.
     """
+    connection = session.connection()
+    sentstats_sql = sentence_stats_join_sql(get_sentence_stats(connection))
     rows = session.execute(
-        db.text(_SERIES_BOOKS_SQL), {"tagtext": tagtext, "lgid": lgid}
+        db.text(_series_books_sql(sentstats_sql)),
+        {"tagtext": tagtext, "lgid": lgid},
     ).fetchall()
     # The SQL ORDER BY is lexicographic ("10." < "2."); re-sort naturally
     # so the continue target and no-JS fallback follow episode order.

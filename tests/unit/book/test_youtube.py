@@ -364,6 +364,43 @@ def _save_term(language, text, status):
     return term
 
 
+def test_render_cue_chunks_skips_context_processor_per_token(app, app_context, english):
+    """
+    Subtitle word HTML renders each token from the Jinja template
+    directly; going through render_template() runs the app-wide context
+    processor (backup settings, languages, theme CSS) for every single
+    token, which made a 40-cue window take ~2.5s and queued other
+    requests behind it.
+    """
+    from sqlalchemy import event
+
+    from lute.read.routes import _render_cue_chunks
+
+    dbbook = _make_three_cue_book(english, "YT_FAST_RENDER")
+    cues = list(dbbook.cues)
+    # Warm terms/indexes so the measured pass is pure rendering work.
+    _render_cue_chunks(cues, dbbook.language)
+
+    selects = []
+    engine = db.session.connection().engine
+
+    def _record(conn, cursor, statement, parameters, context, executemany):
+        if statement.lstrip().lower().startswith("select"):
+            selects.append(statement)
+
+    event.listen(engine, "before_cursor_execute", _record)
+    try:
+        html, statuses = _render_cue_chunks(cues, dbbook.language)
+    finally:
+        event.remove(engine, "before_cursor_execute", _record)
+
+    assert sum(len(h) for h in html) > 100, "cues rendered to word HTML"
+    assert statuses, "term statuses returned for cache freshness"
+    # A handful of token/term lookups; the old per-token render_template
+    # path ran the context processor (several queries per word) instead.
+    assert len(selects) < 40, f"too many queries per render: {len(selects)}"
+
+
 def test_incremental_term_patch_updates_cache_in_place(app, app_context, english):
     "GET ?term= re-renders just the cues containing the term; cache stays."
     import re

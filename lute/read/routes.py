@@ -235,12 +235,17 @@ def _render_cue_chunks(cues, lang):
         chunks.append(curr)
 
     rendered = []
+    # Render from the Jinja environment directly: render_template() runs
+    # the app-wide context processor (backup settings, Language scan,
+    # theme css read+hash) on every call.  Per-word calls made a 40-cue
+    # subtitle window cost thousands of queries instead of a few ms.
+    textitem_template = current_app.jinja_env.get_template("read/textitem.html")
     for i, chunk in enumerate(chunks):
         snum = i + 1
         parts = []
         for ti in chunk:
             ti.sentence_number = snum
-            parts.append(render_template("read/textitem.html", item=ti))
+            parts.append(textitem_template.render(item=ti))
         rendered.append("".join(parts))
     # Pad/truncate so the list aligns with the cues.
     while len(rendered) < len(cues):
@@ -351,6 +356,9 @@ def _rerender_subtitle_cues(book, indices):
     mw = render_service.get_multiword_indexer(lang)
     cache_key = _subtitle_cache_key(book.id, book.srt_data)
     cached = _yt_subtitle_words_cache.get(cache_key)
+    # Direct Jinja render (not render_template) avoids the app-wide
+    # context processor's DB queries and disk reads per token.
+    textitem_template = current_app.jinja_env.get_template("read/textitem.html")
     result = {}
     for i in valid:
         cue_text = (cues[i].get("text") or "").replace("\n", " ")
@@ -361,7 +369,7 @@ def _rerender_subtitle_cues(book, indices):
             if ti.text == "¶":
                 continue
             ti.sentence_number = i + 1
-            parts.append(render_template("read/textitem.html", item=ti))
+            parts.append(textitem_template.render(item=ti))
         html = "".join(parts)
         result[i] = html
         if cached is not None:

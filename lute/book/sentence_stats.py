@@ -41,23 +41,6 @@ SENTENCE_KEY_SQL = """
     )
 """
 
-SENTENCE_STATS_SQL = f"""
-    LEFT OUTER JOIN (
-        SELECT t.TxBkID AS BkID,
-               COUNT(s.SeID) AS sentencecount,
-               COUNT(DISTINCT CASE WHEN ar.sentence IS NULL
-                                   THEN NULL ELSE s.SeID END) AS explainedcount
-        FROM texts t
-        INNER JOIN sentences s ON s.SeTxID = t.TxID
-        LEFT OUTER JOIN (
-            SELECT DISTINCT TRIM(sentence) AS sentence
-            FROM airesults
-            WHERE result_type = 'sentence'
-        ) ar ON ar.sentence = {SENTENCE_KEY_SQL}
-        GROUP BY t.TxBkID
-    ) sentstats ON sentstats.BkID = b.BkID
-"""
-
 # Share of the book's sentences that have an AI explanation, 0-100.
 AI_EXPLAIN_PERCENT_SQL = """
     case
@@ -73,12 +56,14 @@ AI_EXPLAIN_PERCENT_SQL = """
 """
 
 # ----------------------------------------------------------------------
-# Home book listing: precomputed stats instead of the per-row LEFT JOIN.
+# Home book listing / series overview: precomputed stats instead of
+# aggregating sentences inside every query.
 #
-# SENTENCE_STATS_SQL above recomputes the normalized sentence key for
+# The old inline LEFT JOIN recomputed the normalized sentence key for
 # every row of `sentences` (190k+ on a real library) on every request,
 # and the listing query runs in two UNION branches for series
-# aggregation.  That made POST /book/datatables/active take ~6s.
+# aggregation.  That made POST /book/datatables/active take ~6s and the
+# series overview ~1s.
 #
 # The split queries below only normalize the candidate sentence texts
 # that actually need matching (via airesults) and use the expression
@@ -190,8 +175,9 @@ def get_sentence_stats(conn):
 
 def sentence_stats_join_sql(stats_rows):
     """
-    LEFT JOIN fragment exposing the same `sentstats` columns as
-    SENTENCE_STATS_SQL, backed by the precomputed rows (no table scan).
+    LEFT JOIN fragment exposing the `sentstats` columns
+    (sentencecount, explainedcount), backed by the precomputed rows
+    (no table scan).
     """
     if stats_rows:
         values = ", ".join(
