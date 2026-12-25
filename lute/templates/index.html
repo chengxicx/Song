@@ -49,4 +49,29 @@
 </div>
 {% endif %}
 
+{#- TokyoHi 2 today's study time; hidden unless the plugin answers. -#}
+<div id="tokyohi2-home" hidden style="text-align:center;margin-top:8px;font-size:.95em;color:#6c757d;">
+  <a href="/tokyohi2/report" style="text-decoration:none;color:inherit;"><span class="tokyohi2-label">TokyoHi 2</span> <span class="tokyohi2-today"></span></a>
+</div>
+<script>
+(function () {
+  var LANG = (document.documentElement.lang || 'en').slice(0, 2);
+  var T = {
+    zh: { today: '今日', min: '分钟' },
+    ja: { today: '今日', min: '分' },
+    ko: { today: '오늘', min: '분' },
+    en: { today: 'Today', min: 'min' }
+  }[LANG] || {};
+  fetch('/tokyohi2/api/report?days=7', { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      if (!d || !d.today_ms) return;
+      var box = document.getElementById('tokyohi2-home');
+      box.querySelector('.tokyohi2-today').textContent = T.today + ' ' + Math.round(d.today_ms / 60000) + ' ' + T.min;
+      box.hidden = false;
+    })
+    .catch(function () {});
+})();
+</script>
+
 {% endblock %}

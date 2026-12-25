@@ -858,7 +858,19 @@ def _create_app(app_config, extra_config):
             "/login",
             "/favicon.ico",
         )
-        if path in public_paths or path.startswith("/static/"):
+        # Versioned feature-plugin assets (currently LexiTown's
+        # /lexitown/game/<content-hash>/...) are immutable code/models, not
+        # user data.  Letting them through without touching the session keeps
+        # Vary: Cookie off the response, so Cloudflare can cache the ~80 ES
+        # modules and GLBs instead of forwarding every request to Flask.
+        if (
+            path in public_paths
+            or path.startswith("/static/")
+            or path.startswith("/lexitown/game/")
+            # TokyoHi 2's versioned build: immutable code/assets, no user
+            # data.  The page itself (/tokyohi2/) still needs a login.
+            or path.startswith("/tokyohi2/a/")
+        ):
             mu_context.set_current_user(None)
             return
 
@@ -869,6 +881,13 @@ def _create_app(app_config, extra_config):
 
         mu_context.set_current_user(None)
         session.clear()
+        # API callers get a status they can branch on; a 302 to the login page
+        # would look like a successful JSON fetch and break the caller.
+        if path.startswith("/tokyohi2/api/"):
+            response = jsonify({"error": "login required"})
+            response.status_code = 401
+            response.headers["Cache-Control"] = "no-store"
+            return response
         login_url = url_for("multiuser.login")
         if request.method == "GET":
             login_url += "?next=" + quote(request.path)
