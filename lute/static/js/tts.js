@@ -46,6 +46,9 @@
       edgeVoices: {},
       lastSpokenWord: "",
       detectedLang: "",
+      // Last term spoken and when: hover and the term form's click
+      // pronunciation share this so one click says a word once.
+      termSpeak: null,
     };
   }
   const globalCache = window.top.__LUTE_TTS_CACHE__;
@@ -729,6 +732,23 @@
     clearTimeout(_hoverPrefetchTimer);
   }
 
+  // One word, one sound.  A single click on a word reaches the speaker
+  // twice: the hover timer here (mouseover -> hoverDelay ms) and the
+  // term form's click pronunciation in the wordframe iframe.  Both say
+  // the same word, so the second one within TERM_SPEAK_DEDUPE_MS is
+  // dropped -- otherwise the word is heard twice, and (see
+  // termSpeechHost) it used to be two different voices as well.
+  // Explicit replay (the form's speaker button, review cards) passes no
+  // dedupe flag and always speaks.
+  const TERM_SPEAK_DEDUPE_MS = 1500;
+
+  function termSpokenRecently(term) {
+    const last = globalCache.termSpeak;
+    if (!last || !term) return false;
+    if (Date.now() - last.at > TERM_SPEAK_DEDUPE_MS) return false;
+    return last.term === term;
+  }
+
   // Speak a term, preferring its annotated reading (the pronunciation /
   // romanization field) when that reading exists and is kana.  Kanji
   // terms whose stored reading differs from what the TTS engine guesses
@@ -736,14 +756,56 @@
   // of the engine's guess.  Romaji / pinyin annotations are never
   // spoken -- engines read Latin text with the wrong sounds -- so those
   // fall back to the term text.
-  function speakTermText(termText, readingText, langOverride) {
+  //
+  // opts.dedupe: this call comes from hover or from the form's
+  // automatic click pronunciation, so a word spoken moments ago is not
+  // repeated.
+  function speakTermTextHere(termText, readingText, langOverride, opts) {
     const term = (termText || "").replace(/[#＃]/g, "").trim();
     const reading = (readingText || "").trim();
+    const lang = langOverride || getCurrentLangCode();
+    if (opts && opts.dedupe) {
+      if (termSpokenRecently(term)) return;
+    }
+    if (term) globalCache.termSpeak = { term: term, lang: lang, at: Date.now() };
     if (reading && /[\u3040-\u309F\u30A0-\u30FF]/.test(reading)) {
       if (!speakTermViaBackend(reading, langOverride)) speakText(reading, null, langOverride);
     } else if (term) {
       if (!speakTermViaBackend(term, langOverride)) speakText(term, null, langOverride);
     }
+  }
+
+  // The reading screen loads this file twice: in the top page and again
+  // inside the term form's iframe (term_form_base.html).  Every document
+  // owns its own SpeechSynthesis and its own voice list, and a fresh
+  // iframe's list is still empty, so the same word used to be spoken by
+  // both frames -- the top page with the book's language tag and the
+  // edge-tts twin of its browser voice, the iframe with the language it
+  // detected from the text and the backend's default voice.  Two
+  // voices, two language tags, one click.
+  //
+  // Term speech therefore always runs in the top page when there is one:
+  // one voice, one queue, and hover + the form's click pronunciation
+  // land on the same speaker, where the dedupe above can see both.  A
+  // term form opened in its own tab (no reader around it) still speaks
+  // for itself.
+  function termSpeechHost() {
+    try {
+      if (window.top && window.top !== window &&
+          typeof window.top.luteTtsSpeakTermHost === "function") {
+        return window.top;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function speakTermText(termText, readingText, langOverride, opts) {
+    const host = termSpeechHost();
+    if (host) {
+      host.luteTtsSpeakTermHost(termText, readingText, langOverride, opts);
+      return;
+    }
+    speakTermTextHere(termText, readingText, langOverride, opts);
   }
 
   // speakText with an onEnded callback: same voice selection and
@@ -956,7 +1018,9 @@
     clearTimeout(hoverTimer);
     hoverTimer = setTimeout(function () {
       if (!(isPlayingFn && isPlayingFn())) {
-        speakTermText(cleanText, readingText);
+        // dedupe: a click on the same word opens the term form, whose
+        // click pronunciation would say it again (see speakTermText).
+        speakTermText(cleanText, readingText, undefined, { dedupe: true });
       }
     }, SETTINGS.hoverDelay);
   }
@@ -972,7 +1036,12 @@
   window.luteTtsSpeak = speakText;
   // Term-aware speak for UI buttons and card playback: prefers the
   // term's kana annotated reading when one exists (see speakTermText).
+  // In the term form's iframe this forwards to the reading page, so a
+  // word is never spoken by two documents at once.
   window.luteTtsSpeakTerm = speakTermText;
+  // Term speech as it runs in this document.  The wordframe calls it on
+  // the top page (see termSpeechHost); nothing else should.
+  window.luteTtsSpeakTermHost = speakTermTextHere;
   // The setting reader, for pages that carry their own TTS switch: the
   // review session reads review_speak_cards with it (lute-review.js),
   // so "0"/"false"/absent are parsed exactly as they are here.

@@ -232,13 +232,17 @@
       // so lastWord keeps them from speaking twice.  The utterance
       // prefers the term's annotated reading (#romanization field)
       // when it is kana.
+      //
+      // dedupe: opening the form is what a click on a word does, and
+      // that word was very likely just spoken by the hover
+      // pronunciation -- say it once (see speakTermText in tts.js).
       if (SETTINGS.clickPronunciation && globalCache.lastWord !== word) {
         var readingInput =
           doc.getElementById("romanization") ||
           doc.querySelector('input[name="romanization"]');
         var reading = readingInput ? readingInput.value : "";
         if (typeof window.luteTtsSpeakTerm === "function") {
-          window.luteTtsSpeakTerm(word, reading);
+          window.luteTtsSpeakTerm(word, reading, undefined, { dedupe: true });
         } else {
           speakText(word);
         }

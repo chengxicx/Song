@@ -57,7 +57,7 @@ def test_tts_js_prefers_a_kana_annotation():
     src = _read(_TTS_JS)
     assert "function speakTermText" in src
     assert "window.luteTtsSpeakTerm = speakTermText" in src
-    helper = src.split("function speakTermText")[1].split("\n  }")[0]
+    helper = src.split("function speakTermTextHere")[1].split("\n  }")[0]
     # Kana-only gate: hiragana + katakana ranges.  Romaji and pinyin
     # annotations fail the test and fall through to the term text.
     assert "/[\\u3040-\\u309F\\u30A0-\\u30FF]/.test(reading)" in helper
@@ -69,7 +69,7 @@ def test_term_pronunciation_prefers_the_backend_cache():
     "Term speech tries the backend /tts/ cache, falling back to the browser."
     src = _read(_TTS_JS)
     assert "function speakTermViaBackend" in src
-    helper = src.split("function speakTermText")[1].split("\n  }")[0]
+    helper = src.split("function speakTermTextHere")[1].split("\n  }")[0]
     # Each utterance asks the backend cache first and keeps the old
     # SpeechSynthesis path as the fallback.
     assert "speakTermViaBackend(reading, langOverride)" in helper
@@ -105,7 +105,7 @@ def test_hover_pronunciation_accepts_a_reading():
     src = _read(_TTS_JS)
     assert "function luteHoverSpeakStart(rawText, isPlayingFn, readingText)" in src
     hover = src.split("function luteHoverSpeakStart")[1].split("\n  }")[0]
-    assert "speakTermText(cleanText, readingText)" in hover
+    assert "speakTermText(cleanText, readingText, undefined, { dedupe: true })" in hover
     # The reading comes from the popup cache, keyed by the span's word id.
     assert "hoverReadingFor(wordSpan)" in src
 
@@ -136,7 +136,50 @@ def test_open_term_auto_speak_no_longer_requires_the_top_frame():
         "if (SETTINGS.clickPronunciation && globalCache.lastWord !== word) {"
     )[1].split("\n      }")[0]
     assert 'getElementById("romanization")' in block
-    assert "window.luteTtsSpeakTerm(word, reading)" in block
+    # dedupe: the word was most likely just spoken by the hover
+    # pronunciation (see test_one_click_speaks_a_word_once).
+    assert (
+        "window.luteTtsSpeakTerm(word, reading, undefined, { dedupe: true })" in block
+    )
+
+
+def test_one_click_speaks_a_word_once():
+    """A click on a word reaches the speaker twice -- the hover timer here
+    and the term form's click pronunciation in the wordframe -- and both
+    say the same word.  Hover and the form ask for dedupe, so the second
+    within the window is dropped; explicit replay has no flag and always
+    speaks."""
+    src = _read(_TTS_JS)
+    assert "const TERM_SPEAK_DEDUPE_MS = 1500;" in src
+    helper = src.split("function speakTermTextHere")[1].split("\n  }")[0]
+    assert "if (opts && opts.dedupe) {" in helper
+    assert "if (termSpokenRecently(term)) return;" in helper
+    # Recorded for every term speech, so an explicit replay also keeps
+    # the hover that follows it quiet.
+    assert (
+        "globalCache.termSpeak = { term: term, lang: lang, at: Date.now() }" in helper
+    )
+    # The shared cache is what lets the two frames see each other.
+    assert "termSpeak: null," in src
+
+
+def test_term_speech_runs_in_the_reading_page_only():
+    """The reader loads tts.js in the top page and inside the term form's
+    iframe.  Each document has its own SpeechSynthesis and voice list, so
+    the iframe used to speak the same word a second time, in another
+    voice; term speech is forwarded to the top page instead."""
+    src = _read(_TTS_JS)
+    assert "window.luteTtsSpeakTermHost = speakTermTextHere;" in src
+    host = src.split("function termSpeechHost()")[1].split("\n  }")[0]
+    assert "window.top.luteTtsSpeakTermHost" in host
+    wrapper = src.split(
+        "function speakTermText(termText, readingText, langOverride, opts)"
+    )[1].split("\n  }")[0]
+    assert (
+        "host.luteTtsSpeakTermHost(termText, readingText, langOverride, opts);"
+        in wrapper
+    )
+    assert "speakTermTextHere(termText, readingText, langOverride, opts);" in wrapper
 
 
 def test_review_cards_speak_the_annotation():
