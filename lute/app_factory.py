@@ -54,7 +54,7 @@ from lute.parse.registry import init_parser_plugins, supported_parsers
 from lute.parse import plugin_installer
 from lute.read.render import grammar_analysis
 from lute.feature.routes import bp as feature_bp
-from lute.feature import load_feature_plugins
+from lute.feature import load_feature_plugins, menu_items_for
 
 from lute.models.book import Book
 from lute.models.language import Language
@@ -721,6 +721,13 @@ def _create_app(app_config, extra_config):
     app.jinja_env.globals["book_types_json"] = json.dumps(book_types.BOOK_TYPES)
     app.jinja_env.globals["book_media_types"] = book_types.media_player_types()
 
+    # feature_menu_items('game') -> the plugin menu items registered under
+    # that top-level menu.  base.html renders the Game menu only when the
+    # list is non-empty, so the tab appears solely when a game plugin is
+    # installed.  The lookup is per render because the registry is filled
+    # later in create_app (load_feature_plugins).
+    app.jinja_env.globals["feature_menu_items"] = menu_items_for
+
     db.init_app(app)
 
     @listens_for(Pool, "connect")
@@ -867,8 +874,10 @@ def _create_app(app_config, extra_config):
             path in public_paths
             or path.startswith("/static/")
             or path.startswith("/lexitown/game/")
-            # TokyoHi 2's versioned build: immutable code/assets, no user
-            # data.  The page itself (/tokyohi2/) still needs a login.
+            # TokyoHi's versioned build: immutable code/assets, no user
+            # data.  The page itself (/tokyohi/) still needs a login.  The
+            # old /tokyohi2/ prefix stays listed while it redirects.
+            or path.startswith("/tokyohi/a/")
             or path.startswith("/tokyohi2/a/")
         ):
             mu_context.set_current_user(None)
@@ -883,7 +892,7 @@ def _create_app(app_config, extra_config):
         session.clear()
         # API callers get a status they can branch on; a 302 to the login page
         # would look like a successful JSON fetch and break the caller.
-        if path.startswith("/tokyohi2/api/"):
+        if path.startswith("/tokyohi/api/") or path.startswith("/tokyohi2/api/"):
             response = jsonify({"error": "login required"})
             response.status_code = 401
             response.headers["Cache-Control"] = "no-store"

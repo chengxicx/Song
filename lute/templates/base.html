@@ -209,6 +209,22 @@
           <li><a href="/book/archived">{{ t('Archive') }}</a></li>
         </ul>
       </div>
+      {# Game menu: a top-level tab that only exists when an installed
+         feature plugin contributes an item under parent='game'.  Rendered
+         from the registry instead of an HTMX fragment so an empty tab can
+         never flash before the fragment lands. #}
+      {% set game_menu_items = feature_menu_items('game') if feature_menu_items is defined else [] %}
+      {% if game_menu_items %}
+      <div class="menu-item" id="menu_game_item">
+        <span id="menu_game">{{ t('Game') }}</span>
+        <ul class="sub-menu" id="lute-feature-menu-game">
+          {% for item in game_menu_items %}
+          <li><a href="{{ item.url }}"
+                 {% if item.icon %}class="feature-menu-item" data-icon="{{ item.icon }}"{% endif %}>{{ item.label }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
       <div class="menu-item">
         <span id="menu_terms">{{ t('Term') }}</span>
         <ul class="sub-menu">

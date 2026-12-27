@@ -4,7 +4,7 @@ Feature plugin entry point for Lute.
 Feature plugins are external Python packages that can contribute:
     * Flask blueprints (registered under their own url_prefix)
     * Menu items injected under an existing top-level menu
-      (currently: 'book', 'term', 'settings')
+      (currently: 'book', 'game', 'term', 'settings')
     * Settings tiles shown on the Settings page
 
 A feature plugin is a Python package that exposes a ``register(app)``
@@ -28,7 +28,12 @@ to the existing base.html via HTMX.  No feature plugin code lives in
 Lute itself; everything else ships as separate packages.
 """
 
-from .registry import FeatureRegistry, get_registry
+from .registry import FeatureRegistry, get_registry, menu_items_for
 from .loader import load_feature_plugins
 
-__all__ = ["FeatureRegistry", "get_registry", "load_feature_plugins"]
+__all__ = [
+    "FeatureRegistry",
+    "get_registry",
+    "menu_items_for",
+    "load_feature_plugins",
+]

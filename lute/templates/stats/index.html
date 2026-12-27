@@ -378,11 +378,11 @@
     plugin is not installed (404) or the reader is not signed in (401).
     There is no host-side report page: the title opens the app, which keeps
     its own learning report. -#}
-<div id="tokyohi2-card" hidden style="margin:12px 0 0;padding:12px 16px;border:1px solid #dee2e6;border-radius:8px;background:#fff;display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
-  <strong style="font-size:14px;"><a href="/tokyohi2/" style="text-decoration:none;color:inherit;">TokyoHi 2</a></strong>
-  <span class="tokyohi2-week" style="font-size:13px;color:#495057;"></span>
-  <span class="tokyohi2-exam" style="font-size:13px;color:#495057;"></span>
-  <span class="tokyohi2-words" style="font-size:13px;color:#495057;"></span>
+<div id="tokyohi-card" hidden style="margin:12px 0 0;padding:12px 16px;border:1px solid #dee2e6;border-radius:8px;background:#fff;display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
+  <strong style="font-size:14px;"><a href="/tokyohi/" style="text-decoration:none;color:inherit;">TokyoHi</a></strong>
+  <span class="tokyohi-week" style="font-size:13px;color:#495057;"></span>
+  <span class="tokyohi-exam" style="font-size:13px;color:#495057;"></span>
+  <span class="tokyohi-words" style="font-size:13px;color:#495057;"></span>
 </div>
 <script>
 (function () {
@@ -393,19 +393,19 @@
     ko: { week: '이번 주', exam: '기출', words: '저장 단어', min: '분', paper: '회' },
     en: { week: 'This week', exam: 'Exams', words: 'Saved words', min: 'min', paper: 'papers' }
   }[LANG] || {};
-  fetch('/tokyohi2/api/report?days=7', { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
+  fetch('/tokyohi/api/report?days=7', { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (d) {
       if (!d || (!d.week_ms && !d.attempts.length && !d.words.saved)) return;
-      var card = document.getElementById('tokyohi2-card');
+      var card = document.getElementById('tokyohi-card');
       var minutes = Math.round((d.week_ms || 0) / 60000);
       var papers = d.attempts.length;
       var acc = 0, n = 0;
       d.attempts.forEach(function (a) { if (a.answered) { acc += a.accuracy; n += 1; } });
       if (n) acc = Math.round(acc / n);
-      card.querySelector('.tokyohi2-week').textContent = T.week + ' ' + minutes + ' ' + T.min;
-      card.querySelector('.tokyohi2-exam').textContent = T.exam + ' ' + papers + ' ' + T.paper + (n ? ' · ' + acc + '%' : '');
-      card.querySelector('.tokyohi2-words').textContent = T.words + ' ' + (d.words.saved || 0);
+      card.querySelector('.tokyohi-week').textContent = T.week + ' ' + minutes + ' ' + T.min;
+      card.querySelector('.tokyohi-exam').textContent = T.exam + ' ' + papers + ' ' + T.paper + (n ? ' · ' + acc + '%' : '');
+      card.querySelector('.tokyohi-words').textContent = T.words + ' ' + (d.words.saved || 0);
       card.hidden = false;
     })
     .catch(function () {});

@@ -52,7 +52,10 @@ def menu_fragment(parent):
     """Render the menu items contributed for the given top-level menu.
 
     ``parent`` is the id of a top-level menu in base.html,
-    e.g. 'book', 'term', 'settings'.
+    e.g. 'book', 'game', 'term', 'settings'.  The Game menu is the one
+    exception: base.html renders it straight from the registry (see
+    menu_items_for) so an empty tab is never shown, but the fragment
+    route still answers for it.
     """
     registry = get_registry()
     items = registry.menu_items_for(parent)

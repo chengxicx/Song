@@ -17,7 +17,7 @@ from typing import Any, List, Optional
 class MenuItem:
     """A single menu entry contributed by a feature plugin."""
 
-    parent: str  # 'book' | 'term' | 'settings' | 'home'
+    parent: str  # 'book' | 'game' | 'term' | 'settings' | 'home'
     label: str  # user-visible text
     url: str  # route, e.g. '/storygen/'
     icon: str = ""  # optional CSS class for an icon
@@ -80,3 +80,13 @@ def get_registry() -> FeatureRegistry:
     if _registry is None:
         _registry = FeatureRegistry()
     return _registry
+
+
+def menu_items_for(parent):
+    """Menu items registered under ``parent``, sorted; [] when none.
+
+    Exposed to templates as the Jinja global ``feature_menu_items`` so a
+    top-level menu can be gated on whether any plugin contributes to it:
+    the Game menu only renders once a game plugin is installed.
+    """
+    return get_registry().menu_items_for(parent)
