@@ -112,8 +112,7 @@ def test_metrics_and_attempts_tolerate_older_shapes(mu_client):
         == 200
     )
 
-    page = mu_client.get("/tokyohi2/report")
-    assert page.status_code == 200
+    assert mu_client.get("/tokyohi2/report").status_code == 404
     report = mu_client.get("/tokyohi2/api/report").get_json()
     legacy = [a for a in report["attempts"] if a["number"] == "ZZZ"]
     assert legacy and legacy[-1]["answered"] == 2 and legacy[-1]["correct"] == 1

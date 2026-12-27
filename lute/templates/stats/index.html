@@ -375,22 +375,23 @@
 </style>
 
 {#- TokyoHi 2: filled from the plugin's own report API, hidden when the
-    plugin is not installed (404) or the reader is not signed in (401). -#}
+    plugin is not installed (404) or the reader is not signed in (401).
+    There is no host-side report page: the title opens the app, which keeps
+    its own learning report. -#}
 <div id="tokyohi2-card" hidden style="margin:12px 0 0;padding:12px 16px;border:1px solid #dee2e6;border-radius:8px;background:#fff;display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
-  <strong style="font-size:14px;"><a href="/tokyohi2/report" style="text-decoration:none;">TokyoHi 2</a></strong>
+  <strong style="font-size:14px;"><a href="/tokyohi2/" style="text-decoration:none;color:inherit;">TokyoHi 2</a></strong>
   <span class="tokyohi2-week" style="font-size:13px;color:#495057;"></span>
   <span class="tokyohi2-exam" style="font-size:13px;color:#495057;"></span>
   <span class="tokyohi2-words" style="font-size:13px;color:#495057;"></span>
-  <a href="/tokyohi2/report" class="tokyohi2-more" style="font-size:13px;margin-left:auto;text-decoration:none;"></a>
 </div>
 <script>
 (function () {
   var LANG = (document.documentElement.lang || 'en').slice(0, 2);
   var T = {
-    zh: { week: '本周', exam: '真题', words: '写回词汇', more: '学习报告 →', min: '分钟', paper: '套' },
-    ja: { week: '今週', exam: '過去問', words: '書き戻し語彙', more: '学習レポート →', min: '分', paper: '回' },
-    ko: { week: '이번 주', exam: '기출', words: '저장 단어', more: '학습 리포트 →', min: '분', paper: '회' },
-    en: { week: 'This week', exam: 'Exams', words: 'Saved words', more: 'Learning report →', min: 'min', paper: 'papers' }
+    zh: { week: '本周', exam: '真题', words: '写回词汇', min: '分钟', paper: '套' },
+    ja: { week: '今週', exam: '過去問', words: '書き戻し語彙', min: '分', paper: '回' },
+    ko: { week: '이번 주', exam: '기출', words: '저장 단어', min: '분', paper: '회' },
+    en: { week: 'This week', exam: 'Exams', words: 'Saved words', min: 'min', paper: 'papers' }
   }[LANG] || {};
   fetch('/tokyohi2/api/report?days=7', { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
     .then(function (r) { return r.ok ? r.json() : null; })
@@ -405,7 +406,6 @@
       card.querySelector('.tokyohi2-week').textContent = T.week + ' ' + minutes + ' ' + T.min;
       card.querySelector('.tokyohi2-exam').textContent = T.exam + ' ' + papers + ' ' + T.paper + (n ? ' · ' + acc + '%' : '');
       card.querySelector('.tokyohi2-words').textContent = T.words + ' ' + (d.words.saved || 0);
-      card.querySelector('.tokyohi2-more').textContent = T.more;
       card.hidden = false;
     })
     .catch(function () {});
