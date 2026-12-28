@@ -1410,7 +1410,7 @@ def empty():
     return render_template("read/empty.html")
 
 
-@bp.route("/grammar_analysis/<int:bookid>/<int:pagenum>", methods=["GET"])
+@bp.route("/grammar_analysis/<int:bookid>/<int:pagenum>", methods=["GET", "POST"])
 def grammar_analysis(bookid, pagenum):
     """
     Analyze the grammar points on the current reading page -- or the book.
@@ -1437,7 +1437,20 @@ def grammar_analysis(bookid, pagenum):
     # The reader splits one Lute page into sub-screens; analyse only the
     # current sub-screen when the client supplies its text, falling back to
     # the whole page otherwise.
+    #
+    # The text comes in the query string from the web reader and in the POST
+    # body from the app: an EPUB chapter is thousands of characters, and a
+    # URL that size is rejected with 414 by the proxy in front of the app's
+    # host (the app used to send it as a query parameter and the Grammar
+    # screen failed on every chapter-long page).
     snippet = request.args.get("text", "")
+    if request.method == "POST":
+        payload = request.get_json(silent=True) or {}
+        body_text = payload.get("text") if isinstance(payload, dict) else None
+        if not body_text:
+            body_text = request.form.get("text")
+        if body_text:
+            snippet = body_text
     scope = (request.args.get("scope", "") or "").strip().lower()
     # Levels / groups this language hides in the panel -- an advanced
     # reader drops N5, or just the two frequent aggregate rows ("Basic
