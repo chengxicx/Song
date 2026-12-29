@@ -85,3 +85,50 @@ def test_voices_endpoint_lists_same_language_edge_voices(
         "ja-JP-NanamiNeural",
         "ja-JP-KeitaNeural",
     ]
+
+
+def test_rate_and_pitch_query_params_are_validated_and_cached(
+    app_context, client, monkeypatch
+):
+    """?rate/?pitch reach edge-tts only when well formed and are part of the cache key."""
+    from lute.tts import routes as tts_routes
+
+    calls = []
+
+    def fake_generate(text, voice, filepath, **kwargs):
+        calls.append((text, voice, kwargs))
+        with open(filepath, "wb") as fh:
+            fh.write(b"mp3")
+
+    monkeypatch.setattr(tts_routes, "_generate_audio", fake_generate)
+
+    import uuid
+
+    text = "hello-" + uuid.uuid4().hex
+
+    rv = client.get(
+        f"/tts/ja/{text}",
+        query_string={"voice": "ja-JP-AoiNeural", "rate": "+5%", "pitch": "+8Hz"},
+    )
+    assert rv.status_code == 200
+    assert calls[-1][1] == "ja-JP-AoiNeural"
+    assert calls[-1][2] == {"rate": "+5%", "pitch": "+8Hz"}
+    # A repeat hit is served from the cache with no new synthesis.
+    assert (
+        client.get(
+            f"/tts/ja/{text}",
+            query_string={"voice": "ja-JP-AoiNeural", "rate": "+5%", "pitch": "+8Hz"},
+        ).status_code
+        == 200
+    )
+    assert len(calls) == 1
+
+    # Different prosody is a different cache key.
+    client.get(f"/tts/ja/{text}", query_string={"rate": "-10%"})
+    assert len(calls) == 2
+    assert calls[-1][2] == {"rate": "-10%", "pitch": "+0Hz"}
+
+    # Invalid values are ignored; defaults keep the legacy call signature.
+    client.get(f"/tts/ja/{text}", query_string={"rate": "fast", "pitch": "12"})
+    assert len(calls) == 3
+    assert calls[-1][2] == {}

@@ -206,6 +206,8 @@ def voice_supported_for_tag(tag):
 # into a shell-out to the edge-tts CLI and a filesystem cache key, so free-form
 # client input is not welcome.
 _VOICE_NAME_RE = re.compile(r"^[A-Za-z]{2,4}-[A-Za-z0-9]{2,6}-[A-Za-z]+Neural$")
+_RATE_RE = re.compile(r"^[+-]?(?:[0-9]|[1-9][0-9]|100)%$")
+_PITCH_RE = re.compile(r"^[+-]?(?:[0-9]|[1-9][0-9]|100)Hz$")
 
 
 def _requested_voice_is_acceptable(voice, lang):
@@ -244,15 +246,26 @@ def tts_speak(lang, text):
     (see `_requested_voice_is_acceptable`); anything else silently falls back
     to the default, so old clients and the web reader are unaffected.
 
+    Optional ``?rate=+5%`` and ``?pitch=+8Hz`` query parameters pass through
+    to edge-tts after strict validation; invalid values are ignored.  Both
+    are part of the cache key so a different rate/pitch never serves stale
+    audio.
+
     Audio files are cached on disk in DATAPATH/tts_cache, keyed by the
-    MD5 of ``f"{lang}_{voice}_{text}"`` so repeated requests are served
-    instantly.  The voice is part of the key: changing a language's TTS
-    voice setting must produce new audio, not the old cached file.
+    MD5 of ``f"{lang}_{voice}_{text}"`` (plus rate/pitch when set) so repeated
+    requests are served instantly.  The voice is part of the key: changing a
+    language's TTS voice setting must produce new audio, not the old cached
+    file.
     """
     voice = voice_for_tag(lang)
     requested = request.args.get("voice", "").strip()
     if _requested_voice_is_acceptable(requested, lang):
         voice = requested
+
+    rate_q = request.args.get("rate", "").strip()
+    pitch_q = request.args.get("pitch", "").strip()
+    rate = rate_q if _RATE_RE.match(rate_q) else "+0%"
+    pitch = pitch_q if _PITCH_RE.match(pitch_q) else "+0Hz"
 
     # env_config is the user-scoped proxy: per-user tts cache.
     datapath = current_app.env_config.datapath
@@ -261,6 +274,10 @@ def tts_speak(lang, text):
         os.makedirs(cache_dir)
 
     key = f"{lang}_{voice}_{text}"
+    if rate != "+0%":
+        key += f"_r{rate}"
+    if pitch != "+0Hz":
+        key += f"_p{pitch}"
     filename = hashlib.md5(key.encode("utf-8")).hexdigest() + ".mp3"
     filepath = os.path.join(cache_dir, filename)
 
@@ -275,7 +292,10 @@ def tts_speak(lang, text):
 
     if not os.path.exists(filepath):
         try:
-            _generate_audio(text, voice, filepath)
+            if rate != "+0%" or pitch != "+0Hz":
+                _generate_audio(text, voice, filepath, rate=rate, pitch=pitch)
+            else:
+                _generate_audio(text, voice, filepath)
         except Exception:
             current_app.logger.exception(
                 "edge-tts synthesis failed (lang=%s, voice=%s)", lang, voice
@@ -365,7 +385,7 @@ def tts_voices_for_lang(lang):
     return resp
 
 
-def _generate_audio(text, voice, filepath):
+def _generate_audio(text, voice, filepath, rate="+0%", pitch="+0Hz"):
     """
     Use edge-tts to synthesize *text* with *voice*, saving to *filepath*.
 
@@ -385,7 +405,10 @@ def _generate_audio(text, voice, filepath):
     tmp_path = filepath + ".part"
 
     async def _run():
-        communicate = edge_tts.Communicate(text, voice)
+        if rate != "+0%" or pitch != "+0Hz":
+            communicate = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch)
+        else:
+            communicate = edge_tts.Communicate(text, voice)
         await communicate.save(tmp_path)
 
     try:
