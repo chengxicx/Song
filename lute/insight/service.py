@@ -1,341 +1,308 @@
 """
-Data for the 3D insight charts.
+Data for the insight word galaxy.
 
-Four shapes, each chosen because the third dimension carries something a
-2D chart would have to spend a family of curves on:
+The galaxy is the Word Atlas galaxy, driven by the same dataset the
+Picture vocabulary plugin (lute-picwords) ships: every word is a star,
+unlearned words are stardust, words the learner is studying are lit and
+mastered words blaze.  The plugin package owns the vocabulary, topic
+labels and illustration catalog; this module only joins that data with
+Song's own ``words`` / ``reviewcards`` rows.
 
-* ``retention_surface`` -- measured recall rate over (stability, elapsed
-  days), with the FSRS prediction alongside it.  In 2D this is one line
-  per stability bucket.
-* ``lexicon_galaxy`` -- every studied word as a point in (when it entered
-  study, status, token count).  Rotation is what makes clusters legible;
-  a flat scatter of thousands of points is a rectangle of ink.
-* ``reading_terrain`` -- daily words read as a height field, weeks by
-  weekday.
-* ``level_towers`` -- one column per exam level, banded by status.
-
-Anything with too little data returns an empty-but-valid payload rather
-than raising: the page renders "nothing to show" instead of a 500.
+Anything unavailable (plugin not installed, language without a dataset,
+empty dataset) returns a valid payload with ``supported: False`` /
+``empty: True`` so the page can say what is missing instead of raising.
 """
 
-import math
-from bisect import bisect_right
-from datetime import date, datetime, timedelta
+from __future__ import annotations
 
+from flask import current_app, has_app_context, url_for
 from sqlalchemy import text
 
-from lute.stats import (
-    arabic_data,
-    cefr_data,
-    dele_data,
-    french_data,
-    german_data,
-    hsk_data,
-    italian_data,
-    jlpt_data,
-    russian_data,
-    thai_data,
-    topik_data,
-)
-from lute.stats.review_stats import FSRS_DECAY, FSRS_FACTOR, retention_samples
+from lute.models.language import Language
 
-# Right-open buckets, in days.  Shared by both axes of the retention
-# surface so a cell is comparable along either direction.
-STABILITY_EDGES = [0, 1, 2, 3, 5, 7, 10, 14, 21, 30, 60, 90, 180, 365, 100000]
-ELAPSED_EDGES = [0, 1, 2, 3, 5, 7, 14, 30, 60, 90, 180, 365, 100000]
+# A dataset where at least this share of words carries a topic uses
+# topic arms (the Word Atlas layout).  Japanese only tags part of its
+# list and ko/zh/ru/es carry no topics at all; those fall back to one
+# arm per level so a single "uncategorised" arm never swallows the map.
+TOPIC_COVERAGE_MIN = 0.9
 
-# Below this a cell is noise, and drawing it would invent a signal.
-MIN_CELL_SAMPLES = 5
+# Aligns with word-atlas `isMastered`: a Review-state card whose
+# stability has reached 21 days.
+MASTERED_STABILITY_DAYS = 21
 
-GALAXY_LIMIT = 5000
-TERRAIN_DAYS = 371
+# Song term statuses.  99 = well known, 98 = ignored.
+STATUS_WELL_KNOWN = 99
+STATUS_IGNORED = 98
+LEARNING_STATUSES = (1, 2, 3, 4, 5)
 
-# Language name (lowercased) -> (vocab module, level function, scheme).
-# The names are the built-in language definitions; anything missing here
-# simply has no level report and the tower chart says so.
-_LEVEL_SOURCES = {
-    "japanese": (jlpt_data, "jlpt_level", None),
-    "korean": (topik_data, "topik_level", None),
-    "english": (cefr_data, "cefr_level", None),
-    "french": (french_data, "french_level", None),
-    "german": (german_data, "german_level", None),
-    "spanish": (dele_data, "dele_level", None),
-    "italian": (italian_data, "italian_level", None),
-    "portuguese": (cefr_data, "cefr_level", None),
-    "russian": (russian_data, "russian_level", None),
-    "thai": (thai_data, "thai_level", None),
-    "arabic": (arabic_data, "arabic_level", None),
-    "chinese": (hsk_data, "hsk2_level", "2"),
-    "mandarin chinese": (hsk_data, "hsk2_level", "2"),
+_ATTR_DEFAULT = {
+    "label": "Word Atlas contributors — CC BY 4.0",
+    "url": "https://github.com/designfuchen/word-atlas",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
 }
-
-_STATUS_BANDS = ["0", "1", "2", "3", "4", "5", "98", "99"]
 
 
 def language_name(session, lang_id):
     "The display name of a language, or '' if it is gone."
-    row = session.execute(
-        text("select LgName from languages where LgID = :lid"), {"lid": lang_id}
-    ).first()
-    return (row[0] or "") if row else ""
+    lang = session.get(Language, lang_id) if lang_id else None
+    return (getattr(lang, "name", "") or "") if lang else ""
 
 
-def _bucket(edges, value):
-    "Index of the right-open bucket that holds value."
-    idx = bisect_right(edges, value) - 1
-    return max(0, min(idx, len(edges) - 2))
-
-
-def _bucket_label(edges, idx):
-    "Human label for a bucket, e.g. '7-9d' or '>=365d'."
-    low, high = edges[idx], edges[idx + 1]
-    if high >= 100000:
-        return f">={int(low)}d"
-    return f"{int(low)}-{int(high) - 1}d"
-
-
-def _bucket_center(edges, idx):
-    "A representative day count for a bucket, for the theory surface."
-    low, high = edges[idx], min(edges[idx + 1], 100000)
-    if low <= 0:
-        return 0.5
-    if high >= 100000:
-        return low * 2.0
-    return math.sqrt(low * high)
-
-
-def _fsrs_retention(elapsed_days, stability_days):
-    "FSRS-6 retrievability; the same curve the review page draws."
-    if stability_days <= 0:
-        return 0.0
-    return (1.0 + FSRS_FACTOR * elapsed_days / stability_days) ** FSRS_DECAY
-
-
-def retention_surface(session, lang_id):
-    """
-    Measured recall rate over (stability, elapsed), plus the theory grid.
-
-    ``cells`` only holds buckets with enough samples to mean something;
-    ``theory`` covers the whole grid so the two can be drawn together.
-    """
-    samples = retention_samples(session, lang_id)
-    counts = {}
-    for stability, elapsed, recalled in samples:
-        key = (_bucket(STABILITY_EDGES, stability), _bucket(ELAPSED_EDGES, elapsed))
-        cell = counts.setdefault(key, [0, 0])
-        cell[0] += 1
-        if recalled:
-            cell[1] += 1
-
-    cells = []
-    for (xi, yi), (n, hits) in sorted(counts.items()):
-        if n < MIN_CELL_SAMPLES:
-            continue
-        cells.append({"x": xi, "y": yi, "z": round(hits / n, 4), "n": n})
-
-    theory = []
-    for xi in range(len(STABILITY_EDGES) - 1):
-        s = _bucket_center(STABILITY_EDGES, xi)
-        for yi in range(len(ELAPSED_EDGES) - 1):
-            e = _bucket_center(ELAPSED_EDGES, yi)
-            theory.append([xi, yi, round(_fsrs_retention(e, s), 4)])
-
+def _empty_words():
     return {
-        "x_labels": [
-            _bucket_label(STABILITY_EDGES, i) for i in range(len(STABILITY_EDGES) - 1)
-        ],
-        "y_labels": [
-            _bucket_label(ELAPSED_EDGES, i) for i in range(len(ELAPSED_EDGES) - 1)
-        ],
-        "cells": cells,
-        "theory": theory,
-        "samples": len(samples),
-        "min_samples": MIN_CELL_SAMPLES,
-        "empty": len(cells) == 0,
+        "ids": [],
+        "texts": [],
+        "meanings": [],
+        "readings": [],
+        "levels": [],
+        "arms": [],
+        "states": [],
+        "images": [],
+        "term_ids": [],
     }
 
 
-def lexicon_galaxy(session, lang_id, limit=GALAXY_LIMIT):
-    """
-    Every studied word as a point.
+def _unsupported(reason, language=""):
+    return {
+        "supported": False,
+        "reason": reason,
+        "empty": True,
+        "language": language,
+        "dataset_key": "",
+        "levels": [],
+        "arm_mode": "",
+        "arms": [],
+        "image_base": None,
+        "picwords_url": None,
+        "attribution": dict(_ATTR_DEFAULT),
+        "total": 0,
+        "lit": 0,
+        "learning": 0,
+        "mastered": 0,
+        "words": _empty_words(),
+    }
 
-    x is the day the word entered study relative to the earliest point.
-    That is ``WoCreated``, which a trigger resets when a term leaves
-    Unknown status, so it means "when it started being studied", not
-    "when the row was inserted" -- the page labels it that way.
 
-    Abscissa/z are normalised to day counts and token counts rather than
-    dates so the client can plot without parsing anything.
+def _term_states(session, lang_id):
     """
-    sql = (
-        "select WoID, WoStatus, coalesce(WoTokenCount, 0), "
-        "coalesce(julianday(WoCreated), 0) "
-        "from words where WoLgID = :lid and WoStatus in (1,2,3,4,5,99) "
-        "order by WoID"
+    [(WoID, WoText, state)] for one language.
+
+    State is the galaxy's 0/1/2: 0 unseen, 1 learning, 2 mastered.
+    """
+    cards = {}
+    card_sql = (
+        "select rc.RcWoID, rc.RcState, coalesce(rc.RcStability, 0), "
+        "coalesce(rc.RcReps, 0) "
+        "from reviewcards rc join words w on w.WoID = rc.RcWoID "
+        "where w.WoLgID = :lid and rc.RcCardType = 'recognition'"
     )
-    rows = session.execute(text(sql), {"lid": lang_id}).all()
-    total = len(rows)
-    if total == 0:
-        return {
-            "days": [],
-            "status": [],
-            "tokens": [],
-            "total": 0,
-            "shown": 0,
-            "empty": True,
-            "status_counts": {},
-        }
+    for wo_id, state, stability, reps in session.execute(
+        text(card_sql), {"lid": lang_id}
+    ).all():
+        active = (reps or 0) > 0 or (state or 0) > 0
+        mastered = (state or 0) == 2 and (stability or 0) >= MASTERED_STABILITY_DAYS
+        prev = cards.get(wo_id, (False, False))
+        cards[wo_id] = (prev[0] or active, prev[1] or mastered)
 
-    # Deterministic thinning: the same run always sends the same points,
-    # so the picture does not jitter between refreshes.
-    step = 1
-    if total > limit:
-        step = math.ceil(total / limit)
-    kept = rows[::step][:limit]
-
-    base = min(r[3] for r in rows if r[3])
-    days = []
-    statuses = []
-    tokens = []
-    status_counts = {}
-    for _wo_id, status, token_count, jd in kept:
-        days.append(int(round(jd - base)) if jd else 0)
-        statuses.append(int(status))
-        tokens.append(int(token_count))
-        status_counts[str(int(status))] = status_counts.get(str(int(status)), 0) + 1
-
-    return {
-        "days": days,
-        "status": statuses,
-        "tokens": tokens,
-        "total": total,
-        "shown": len(kept),
-        "empty": False,
-        "status_counts": status_counts,
-        "max_day": max(days) if days else 0,
-        "max_tokens": max(tokens) if tokens else 0,
-    }
-
-
-def reading_terrain(session, lang_id, days=TERRAIN_DAYS):
-    """
-    Daily words read as a week-by-weekday height field.
-
-    Aligned to Monday so the grid has seven real columns instead of a
-    ragged diagonal.
-    """
-    sql = (
-        "select strftime('%Y-%m-%d', WrReadDate, 'localtime') as dt, "
-        "sum(WrWordCount) as total "
-        "from wordsread where WrLgID = :lid and WrReadDate is not null "
-        "group by dt order by dt"
+    term_sql = (
+        "select WoID, WoText, coalesce(WoStatus, 0) from words "
+        "where WoLgID = :lid order by WoID"
     )
-    rows = session.execute(text(sql), {"lid": lang_id}).all()
-    daily = {}
-    for dt, total in rows:
-        if not dt:
-            continue
-        daily[dt] = int(total or 0)
-
-    if not daily:
-        return {
-            "weeks": [],
-            "max": 0,
-            "total": 0,
-            "empty": True,
-            "weekdays": _weekday_labels(),
-        }
-
-    last = datetime.strptime(max(daily), "%Y-%m-%d").date()
-    first = last - timedelta(days=days - 1)
-    first -= timedelta(days=first.weekday())  # back up to Monday
-
-    weeks = []
-    cursor = first
-    while cursor <= last:
-        week = []
-        for _ in range(7):
-            week.append(daily.get(cursor.isoformat(), 0))
-            cursor += timedelta(days=1)
-        weeks.append(week)
-
-    values = [v for week in weeks for v in week]
-    return {
-        "weeks": weeks,
-        "max": max(values) if values else 0,
-        "total": sum(values),
-        "empty": sum(values) == 0,
-        "first_date": first.isoformat(),
-        "last_date": last.isoformat(),
-        "weekdays": _weekday_labels(),
-    }
+    terms = []
+    for wo_id, word_text, status in session.execute(
+        text(term_sql), {"lid": lang_id}
+    ).all():
+        status = int(status or 0)
+        active, card_mastered = cards.get(wo_id, (False, False))
+        if status == STATUS_WELL_KNOWN or card_mastered:
+            state = 2
+        elif status in LEARNING_STATUSES or active:
+            state = 1
+        elif status == STATUS_IGNORED:
+            state = 0
+        else:
+            state = 0
+        terms.append((int(wo_id), str(word_text or ""), state))
+    return terms
 
 
-def _weekday_labels():
-    "Monday-first, matching the grid alignment."
-    return ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+def _word_index(vocab, dataset):
+    "cleaned, case-folded surface -> dataset word dict."
+    index = dataset.get("_index")
+    if isinstance(index, dict) and index:
+        return index
+    index = {}
+    for word in dataset.get("words") or []:
+        for surface in [word.get("text")] + list(word.get("aliases") or []):
+            surface_key = vocab.key(surface)
+            if surface_key:
+                index.setdefault(surface_key, word)
+    dataset["_index"] = index
+    return index
 
 
-def level_towers(session, lang_id, language_name_value=None):
+def _arm_config(vocab, dataset):
     """
-    One column per exam level, banded by Lute status.
+    (arm_mode, arms, word_arm_lookup, levels).
 
-    Reuses the vocab packs the stats page already ships; a language with
-    no pack (or a damaged one) reports ``supported: False`` instead of an
-    empty chart that looks like a bug.
+    ``arms`` is [{"key", "label"}], ``word_arm_lookup`` maps a word's
+    raw topic / level value to its arm index.
     """
-    name = (language_name_value or language_name(session, lang_id)).strip().lower()
-    source = _LEVEL_SOURCES.get(name)
-    if source is None:
-        return {"supported": False, "language": name, "levels": []}
+    words = dataset.get("words") or []
+    levels = list(dataset.get("levels") or [])
+    if not levels:
+        seen = []
+        for word in words:
+            level = word.get("level")
+            if level and level not in seen:
+                seen.append(level)
+        levels = seen
 
-    module, level_fn_name, scheme = source
+    topics = dataset.get("topics") or {}
+    topic_keys = list(topics.keys()) if isinstance(topics, dict) else []
+    total = len(words)
+    tagged = 0
+    if topic_keys and total:
+        for word in words:
+            if str(word.get("topic") or "") in topics:
+                tagged += 1
+    if topic_keys and total and tagged / total >= TOPIC_COVERAGE_MIN:
+        arms = [
+            {"key": key, "label": (vocab.topic_label(dataset, key) or topics[key])}
+            for key in topic_keys
+        ]
+        lookup = {key: idx for idx, key in enumerate(topic_keys)}
+        return "topic", arms, lookup, levels
+
+    arms = [{"key": level, "label": str(level)} for level in levels]
+    lookup = {level: idx for idx, level in enumerate(levels)}
+    return "level", arms, lookup, levels
+
+
+def _image_base(dataset_key):
+    "URL prefix for the plugin's image route, or None when it is absent."
+    if not dataset_key or not has_app_context():
+        return None
     try:
-        levels = getattr(module, "LEVELS", None) or getattr(module, "LEVELS2")
-        level_fn = getattr(module, level_fn_name)
-        totals = module.level_totals(scheme) if scheme else module.level_totals()
+        if "picwords" in current_app.blueprints:
+            base = url_for("picwords.index").rstrip("/")
+            return f"{base}/img/{dataset_key}/"
     except Exception:  # pylint: disable=broad-except
-        return {"supported": False, "language": name, "levels": []}
+        return None
+    return None
 
-    sql = (
-        "select WoText, WoStatus from words "
-        "where WoLgID = :lid and WoStatus in (1,2,3,4,5,98,99)"
-    )
-    rows = session.execute(text(sql), {"lid": lang_id}).all()
 
-    bands = {level: {b: 0 for b in _STATUS_BANDS} for level in levels}
-    for word_text, status in rows:
-        word = (word_text or "").strip().lower()
-        if not word:
-            continue
-        level = None
+def galaxy_data(session, lang_id):
+    """
+    The full galaxy payload for one language.
+
+    Words come from the Picture vocabulary dataset (all of it, so
+    unseen words can be drawn as stardust); states come from Song's
+    words/reviewcards rows.  Compact column arrays keep ~7k words small
+    enough for one JSON response.
+    """
+    lang = session.get(Language, lang_id) if lang_id else None
+    if lang is None:
+        return _unsupported("no_language")
+
+    try:
+        from lute_picwords import vocab  # pylint: disable=import-outside-toplevel
+    except Exception:  # pylint: disable=broad-except
+        return _unsupported("no_picwords", getattr(lang, "name", "") or "")
+
+    entry = vocab.catalog_entry_for(lang)
+    dataset = None
+    if entry is not None and entry.get("dataset"):
         try:
-            level = level_fn(word)
+            dataset = vocab.load_dataset(entry["dataset"])
         except Exception:  # pylint: disable=broad-except
-            level = None
-        if level is None or level not in bands:
-            continue
-        key = str(int(status))
-        if key in bands[level]:
-            bands[level][key] += 1
+            dataset = None
+    if not entry or not dataset:
+        return _unsupported("no_dataset", getattr(lang, "name", "") or "")
 
-    out = []
-    for level in levels:
-        out.append(
-            {
-                "level": level,
-                "total": int(totals.get(level, 0)),
-                "bands": bands[level],
-                "studied": sum(
-                    bands[level][b] for b in ("1", "2", "3", "4", "5", "99")
-                ),
-            }
-        )
+    words = list(dataset.get("words") or [])
+    if not words:
+        payload = _unsupported("empty_dataset", getattr(lang, "name", ""))
+        payload["supported"] = True
+        payload["reason"] = ""
+        return payload
+
+    dataset_key = str(entry.get("key") or dataset.get("language") or "")
+    arm_mode, arms, arm_lookup, levels = _arm_config(vocab, dataset)
+    level_lookup = {level: idx for idx, level in enumerate(levels)}
+    index = _word_index(vocab, dataset)
+
+    best = {}
+    for wo_id, word_text, state in _term_states(session, lang_id):
+        surface_key = vocab.key(word_text)
+        if not surface_key:
+            continue
+        word = index.get(surface_key)
+        if word is None:
+            continue
+        wid = str(word.get("id") or word.get("text") or "")
+        prev = best.get(wid)
+        if prev is None or state > prev[0]:
+            best[wid] = (state, wo_id)
+
+    out = _empty_words()
+    learning = 0
+    mastered = 0
+    for word in words:
+        wid = str(word.get("id") or word.get("text") or "")
+        state, term_id = best.get(wid, (0, 0))
+        level = str(word.get("level") or "")
+        raw_arm = word.get("topic") if arm_mode == "topic" else level
+        arm_idx = arm_lookup.get(str(raw_arm or ""), 0)
+        image_id = str(word.get("image") or "")
+        if not image_id and hasattr(vocab, "image_id_for"):
+            try:
+                image_id = str(vocab.image_id_for(word) or "")
+            except Exception:  # pylint: disable=broad-except
+                image_id = ""
+        out["ids"].append(wid)
+        out["texts"].append(str(word.get("text") or ""))
+        out["meanings"].append(str(word.get("meaning") or ""))
+        out["readings"].append(str(word.get("reading") or ""))
+        out["levels"].append(level_lookup.get(level, 0))
+        out["arms"].append(arm_idx)
+        out["states"].append(state)
+        out["images"].append(image_id)
+        out["term_ids"].append(int(term_id or 0))
+        if state == 2:
+            mastered += 1
+        elif state == 1:
+            learning += 1
+
+    attr = dataset.get("attribution") or {}
+    attribution = {
+        "label": attr.get("images") or _ATTR_DEFAULT["label"],
+        "url": attr.get("images_url") or _ATTR_DEFAULT["url"],
+        "license": attr.get("license_url") or _ATTR_DEFAULT["license"],
+    }
+    image_base = _image_base(dataset_key)
+    picwords_url = None
+    if image_base:
+        try:
+            picwords_url = url_for("picwords.index")
+        except Exception:  # pylint: disable=broad-except
+            picwords_url = "/picwords/"
 
     return {
         "supported": True,
-        "language": name,
-        "levels": out,
-        "bands": _STATUS_BANDS,
-        "empty": all(x["studied"] == 0 for x in out),
+        "reason": "",
+        "empty": False,
+        "language": getattr(lang, "name", "") or "",
+        "dataset_key": dataset_key,
+        "levels": levels,
+        "arm_mode": arm_mode,
+        "arms": arms,
+        "image_base": image_base,
+        "picwords_url": picwords_url,
+        "attribution": attribution,
+        "total": len(words),
+        "lit": learning + mastered,
+        "learning": learning,
+        "mastered": mastered,
+        "words": out,
     }

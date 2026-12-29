@@ -1,10 +1,11 @@
 """
-3D insight charts.
+Insight word galaxy.
 
-A separate blueprint rather than more routes on the stats page: the
-charts here need three.js, and the stats page is a 2028-line template
-that must keep working exactly as it does.  If this page fails to load
-nothing else is affected.
+The insight menu used to hold four general-purpose 3D charts; the word
+galaxy replaces them.  Its data is built from the Picture vocabulary
+plugin's Word Atlas dataset joined with the learner's Song vocabulary,
+and the page renders it with a self-contained WebGL2 module (no
+three.js import map, no extra bundle).
 """
 
 from flask import Blueprint, jsonify, render_template, request
@@ -14,8 +15,6 @@ from lute.insight import service
 from lute.stats.service import get_term_languages
 
 bp = Blueprint("insight", __name__, url_prefix="/insight")
-
-CHARTS = ("retention", "galaxy", "terrain", "levels")
 
 
 def _languages():
@@ -29,8 +28,7 @@ def _language_id():
 
     Not "the first one": get_term_languages() sorts by name, so a stray
     Arabic list with a hundred words would be picked over the Japanese
-    list with twenty thousand, and the page would open on four empty
-    charts.
+    list with twenty thousand, and the page would open empty.
     """
     requested = request.args.get("language_id", type=int)
     if requested:
@@ -43,7 +41,7 @@ def _language_id():
 
 @bp.route("/", methods=["GET"])
 def index():
-    "The chart page."
+    "The word galaxy page."
     langs = _languages()
     language_id = _language_id()
     name = service.language_name(db.session, language_id) if language_id else ""
@@ -52,37 +50,22 @@ def index():
         languages=langs,
         language_id=language_id,
         language_name=name,
-        charts=CHARTS,
     )
-
-
-def _payload(builder):
-    "Shared plumbing: resolve the language, then run one builder."
-    language_id = _language_id()
-    if language_id is None:
-        return jsonify({"empty": True, "error": "no language"}), 200
-    return jsonify(builder(db.session, language_id))
-
-
-@bp.route("/data/retention", methods=["GET"])
-def data_retention():
-    "Recall rate over stability x elapsed."
-    return _payload(service.retention_surface)
 
 
 @bp.route("/data/galaxy", methods=["GET"])
 def data_galaxy():
-    "Every studied word as a point."
-    return _payload(service.lexicon_galaxy)
-
-
-@bp.route("/data/terrain", methods=["GET"])
-def data_terrain():
-    "Daily words read as a height field."
-    return _payload(service.reading_terrain)
-
-
-@bp.route("/data/levels", methods=["GET"])
-def data_levels():
-    "Exam level towers."
-    return _payload(lambda session, lang_id: service.level_towers(session, lang_id))
+    "The word galaxy payload for the selected language."
+    language_id = _language_id()
+    if language_id is None:
+        return jsonify(
+            {
+                "supported": False,
+                "reason": "no_language",
+                "empty": True,
+                "total": 0,
+                "lit": 0,
+                "words": {},
+            }
+        )
+    return jsonify(service.galaxy_data(db.session, language_id))

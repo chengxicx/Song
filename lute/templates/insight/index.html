@@ -1,84 +1,187 @@
 {% extends 'base.html' %}
 
-{% block title %}{{ t('3D charts') }}{% endblock %}
-{% block header %}{{ t('3D charts') }}{% endblock %}
+{% block title %}{{ t('Word galaxy') }}{% endblock %}
+{% block header %}{{ t('Word galaxy') }}{% endblock %}
 
 {% block body %}
-<div id="insight3d" data-language-id="{{ language_id or '' }}">
+<div id="insightGalaxy" data-language-id="{{ language_id or '' }}" data-api-url="{{ url_for('insight.data_galaxy') }}">
 
-  <div class="i3d-bar">
-    <label for="insight3d_language">{{ t('Language') }}</label>
-    <select id="insight3d_language">
+  <div class="ig-bar">
+    <label for="insightGalaxy_language">{{ t('Language') }}</label>
+    <select id="insightGalaxy_language">
       {% for lang in languages %}
       <option value="{{ lang.id }}" {% if lang.id == language_id %}selected{% endif %}>
         {{ lang.name }} ({{ lang.count }})
       </option>
       {% endfor %}
     </select>
-    <span id="insight3d_status" class="i3d-status"></span>
+    <span id="igStatus" class="ig-status" aria-live="polite"></span>
   </div>
 
-  <div class="i3d-tabs">
-    <button type="button" class="active" data-insight-chart="retention">{{ t('Retention surface') }}</button>
-    <button type="button" data-insight-chart="galaxy">{{ t('Lexicon galaxy') }}</button>
-    <button type="button" data-insight-chart="terrain">{{ t('Reading terrain') }}</button>
-    <button type="button" data-insight-chart="levels">{{ t('Level towers') }}</button>
+  <div id="igStage" class="galaxy galaxy-full">
+    <canvas id="igCanvas" role="img" tabindex="0" aria-label="{{ t('Word galaxy') }}"></canvas>
+    <div id="igLabels" class="galaxy-labels" aria-hidden="true"></div>
+
+    <button type="button" id="igTip" class="galaxy-tip" hidden>
+      <img id="igTipImg" class="ig-tip-img" alt="" hidden />
+      <span>
+        <b id="igTipWord"></b>
+        <small id="igTipMeaning"></small>
+      </span>
+    </button>
+
+    <div id="igHud" class="galaxy-hud">
+      <p><b id="igLit">0</b> / <span id="igTotal">0</span> {{ t('stars lit') }}</p>
+      <ul class="galaxy-legend" aria-hidden="true">
+        <li><i class="lg-dust"></i>{{ t('Unlearned') }}</li>
+        <li><i class="lg-learning"></i>{{ t('Learning') }}</li>
+        <li><i class="lg-mastered"></i>{{ t('Mastered') }}</li>
+      </ul>
+    </div>
+
+    <div id="igControls" class="galaxy-controls">
+      <button type="button" id="igZoomIn" class="icon-btn" aria-label="{{ t('Zoom in') }}" title="{{ t('Zoom in') }}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <button type="button" id="igZoomOut" class="icon-btn" aria-label="{{ t('Zoom out') }}" title="{{ t('Zoom out') }}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>
+      </button>
+      <button type="button" id="igReset" class="icon-btn" aria-label="{{ t('Reset view') }}" title="{{ t('Reset view') }}">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+      </button>
+      <button type="button" id="igFly" class="icon-btn" aria-label="{{ t('Fly to a lit star') }}" title="{{ t('Fly to a lit star') }}">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+      </button>
+      <button type="button" id="igShare" class="icon-btn" aria-label="{{ t('Share my galaxy') }}" title="{{ t('Share my galaxy') }}">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+      </button>
+    </div>
+
+    <p id="igHint" class="galaxy-hint">{{ t('Drag to rotate · scroll to zoom · click a star to open the word') }}</p>
   </div>
 
-  <div class="i3d-stage">
-    <canvas id="insight3d_canvas" aria-label="{{ t('3D charts') }}"></canvas>
-    <div id="insight3d_labels" class="i3d-labels"></div>
-  </div>
+  <div id="igEmpty" class="ig-empty" hidden></div>
 
-  <p class="i3d-help">{{ t('Drag to rotate, scroll or pinch to zoom, double-click to reset.') }}</p>
-
-  <div id="insight3d_fallback" class="i3d-fallback">
-    {{ t('These charts need WebGL, which this device or browser did not provide. A summary is shown instead.') }}
-  </div>
-
-  <p id="insight3d_note" class="i3d-note"></p>
+  <p class="ig-credit">
+    {{ t('Vocabulary and illustrations from Word Atlas') }} · <a href="https://github.com/designfuchen/word-atlas" target="_blank" rel="noopener">Word Atlas</a> · CC BY 4.0
+  </p>
 </div>
 
 <style>
-  #insight3d { max-width: 62rem; }
-  #insight3d .i3d-bar { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
-  #insight3d .i3d-bar label { font-weight: bold; }
-  #insight3d .i3d-status { opacity: 0.8; font-size: 0.9em; }
-  #insight3d .i3d-tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0.75rem 0; }
-  #insight3d .i3d-tabs button {
-    padding: 0.35rem 0.8rem; cursor: pointer; background: transparent;
-    border: 1px solid #8886; border-radius: 3px; color: inherit; font: inherit;
+  #insightGalaxy { max-width: 70rem; }
+  #insightGalaxy [hidden] { display: none !important; }
+  #insightGalaxy .ig-bar { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+  #insightGalaxy .ig-bar label { font-weight: bold; }
+  #insightGalaxy .ig-status { opacity: 0.8; font-size: 0.9em; }
+
+  #insightGalaxy .galaxy {
+    position: relative;
+    overflow: hidden;
+    background: #090c18;
+    isolation: isolate;
   }
-  #insight3d .i3d-tabs button.active { border-color: currentColor; font-weight: bold; }
-  #insight3d .i3d-stage {
-    position: relative; width: 100%; height: 62vh; min-height: 320px;
-    border: 1px solid #8883; border-radius: 4px; overflow: hidden;
+  #insightGalaxy .galaxy-full {
+    height: min(78vh, 820px);
+    min-height: 460px;
+    border-radius: 20px;
+    box-shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.55);
+    color: #f3ecdf;
   }
-  #insight3d canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
-  #insight3d canvas:active { cursor: grabbing; }
-  #insight3d .i3d-labels { position: absolute; inset: 0; pointer-events: none; }
-  #insight3d .i3d-label {
-    position: absolute; left: 0; top: 0; white-space: nowrap;
-    font-size: 11px; opacity: 0.8; color: inherit;
+  #insightGalaxy canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    outline: none;
+    cursor: grab;
   }
-  #insight3d .i3d-help, #insight3d .i3d-note { font-size: 0.85em; opacity: 0.75; }
-  /* Without WebGL the canvas stays empty, so the stage is removed and the
-     text summary takes its place instead of leaving a blank 62vh box. */
-  #insight3d.i3d-no-webgl .i3d-stage,
-  #insight3d.i3d-no-webgl .i3d-help { display: none; }
-  #insight3d .i3d-fallback { margin-top: 0.75rem; }
-  #insight3d .insight3d-table { border-collapse: collapse; margin-top: 0.5rem; }
-  #insight3d .insight3d-table th,
-  #insight3d .insight3d-table td { border: 1px solid #8884; padding: 0.2rem 0.5rem; text-align: left; }
+  #insightGalaxy canvas:active { cursor: grabbing; }
+  #insightGalaxy .galaxy-labels { position: absolute; inset: 0; pointer-events: none; }
+  #insightGalaxy .galaxy-labels span {
+    position: absolute; left: 0; top: 0;
+    font: 600 12px/1 -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    letter-spacing: 0.24em;
+    color: var(--c);
+    text-shadow: 0 0 12px rgba(0, 0, 0, 0.8);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.4s;
+    will-change: transform;
+  }
+  #insightGalaxy .galaxy-tip {
+    position: absolute; left: 0; top: 0; z-index: 3;
+    display: flex; align-items: center; gap: 12px;
+    padding: 8px 16px 8px 8px;
+    border-radius: 18px;
+    background: rgba(20, 25, 44, 0.78);
+    border: 1px solid rgba(243, 236, 223, 0.14);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.8);
+    color: #f3ecdf;
+    text-align: left;
+    cursor: pointer;
+    max-width: 260px;
+  }
+  #insightGalaxy .ig-tip-img {
+    width: 56px; height: 56px; flex: none;
+    object-fit: cover; border-radius: 12px;
+  }
+  #insightGalaxy .galaxy-tip span { display: grid; min-width: 0; }
+  #insightGalaxy .galaxy-tip b {
+    font: 600 19px/1.2 "Songti SC", "Noto Serif SC", Georgia, serif;
+  }
+  #insightGalaxy .galaxy-tip small {
+    font-size: 12.5px;
+    color: rgba(243, 236, 223, 0.65);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #insightGalaxy .galaxy-hud { position: absolute; left: 22px; top: 20px; pointer-events: none; }
+  #insightGalaxy .galaxy-hud p { margin: 0; font-size: 13px; color: rgba(243, 236, 223, 0.7); }
+  #insightGalaxy .galaxy-hud b {
+    font: 600 30px "Songti SC", "Noto Serif SC", Georgia, serif;
+    color: #ffe2a8; margin-right: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  #insightGalaxy .galaxy-legend {
+    list-style: none; margin: 10px 0 0; padding: 0;
+    display: flex; gap: 14px; font-size: 12px;
+    color: rgba(243, 236, 223, 0.6);
+  }
+  #insightGalaxy .galaxy-legend li { display: flex; align-items: center; gap: 6px; }
+  #insightGalaxy .galaxy-legend i { width: 8px; height: 8px; border-radius: 50%; }
+  #insightGalaxy .lg-dust { background: #8a90b0; opacity: 0.6; }
+  #insightGalaxy .lg-learning { background: #f2c46d; box-shadow: 0 0 8px #f2c46d; }
+  #insightGalaxy .lg-mastered { background: #fff6e6; box-shadow: 0 0 10px #fff; }
+  #insightGalaxy .galaxy-controls { position: absolute; right: 14px; top: 14px; display: grid; gap: 6px; }
+  #insightGalaxy .galaxy-controls .icon-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 34px; height: 34px; padding: 0; border-radius: 10px; cursor: pointer;
+    color: rgba(243, 236, 223, 0.8);
+    background: rgba(243, 236, 223, 0.08);
+    border: 1px solid rgba(243, 236, 223, 0.1);
+  }
+  #insightGalaxy .galaxy-controls .icon-btn:hover { background: rgba(243, 236, 223, 0.18); color: #fff; }
+  #insightGalaxy .galaxy-hint {
+    position: absolute; left: 0; right: 0; bottom: 16px;
+    margin: 0; text-align: center;
+    font-size: 12px; letter-spacing: 0.08em;
+    color: rgba(243, 236, 223, 0.45);
+    pointer-events: none;
+  }
+  #insightGalaxy .ig-empty {
+    margin-top: 0.5rem; padding: 1.5rem 1.25rem;
+    border: 1px dashed #8886; border-radius: 10px;
+    display: flex; flex-direction: column; gap: 0.6rem; align-items: flex-start;
+  }
+  #insightGalaxy .ig-empty-link { font-weight: bold; }
+  #insightGalaxy .ig-credit { margin-top: 0.6rem; font-size: 0.8em; opacity: 0.65; }
+  @media (max-width: 759px) {
+    #insightGalaxy .galaxy-full { height: min(70vh, 640px); min-height: 400px; border-radius: 16px; }
+    #insightGalaxy .galaxy-hud { left: 14px; top: 12px; }
+    #insightGalaxy .galaxy-hud b { font-size: 24px; }
+  }
 </style>
 
-<script type="importmap">
-{
-  "imports": {
-    "three": "{{ vstatic('vendor/three/three.module.min.js') }}",
-    "insight3d-scenes": "{{ vstatic_js('insight3d-scenes.js') }}"
-  }
-}
-</script>
-<script type="module" src="{{ vstatic_js('insight3d.js') }}"></script>
+<script type="module" src="{{ vstatic_js('insight-galaxy.js') }}"></script>
 {% endblock %}
