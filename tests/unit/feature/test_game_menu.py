@@ -27,7 +27,7 @@ def test_game_menu_hidden_without_game_plugins(english, client, monkeypatch):
     assert 'id="menu_game"' not in html
 
 
-def test_game_menu_lists_the_four_games(english, client, monkeypatch):
+def test_game_menu_lists_the_games(english, client, monkeypatch):
     "With game items registered the tab shows up between Book and Term."
     registry = get_registry()
     monkeypatch.setattr(
@@ -35,6 +35,7 @@ def test_game_menu_lists_the_four_games(english, client, monkeypatch):
         "menu_items",
         [
             MenuItem(parent="book", label="故事生成器", url="/storygen/", order=50),
+            MenuItem(parent="game", label="首尔日和", url="/seoulhi/", order=48),
             MenuItem(parent="game", label="东京日和", url="/tokyohi/", order=47),
             MenuItem(parent="game", label="看图背单词", url="/picwords/", order=45),
             MenuItem(parent="game", label="低语镇", url="/murmurtown/", order=44),
@@ -53,6 +54,7 @@ def test_game_menu_lists_the_four_games(english, client, monkeypatch):
         "/murmurtown/",
         "/picwords/",
         "/tokyohi/",
+        "/seoulhi/",
     ]
     assert "/storygen/" not in game
 

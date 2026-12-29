@@ -879,6 +879,9 @@ def _create_app(app_config, extra_config):
             # old /tokyohi2/ prefix stays listed while it redirects.
             or path.startswith("/tokyohi/a/")
             or path.startswith("/tokyohi2/a/")
+            # SeoulHi's versioned build: static assets only; the shell and
+            # APIs stay behind the Song login like the other game plugins.
+            or path.startswith("/seoulhi/a/")
         ):
             mu_context.set_current_user(None)
             return
@@ -892,7 +895,11 @@ def _create_app(app_config, extra_config):
         session.clear()
         # API callers get a status they can branch on; a 302 to the login page
         # would look like a successful JSON fetch and break the caller.
-        if path.startswith("/tokyohi/api/") or path.startswith("/tokyohi2/api/"):
+        if (
+            path.startswith("/tokyohi/api/")
+            or path.startswith("/tokyohi2/api/")
+            or path.startswith("/seoulhi/api/")
+        ):
             response = jsonify({"error": "login required"})
             response.status_code = 401
             response.headers["Cache-Control"] = "no-store"
