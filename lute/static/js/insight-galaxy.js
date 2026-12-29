@@ -39,49 +39,107 @@ function rand(seed) {
   };
 }
 
+/* Level-mode colours: warm core -> cool rim, sampled by level index. */
+const LEVEL_COLOR_STOPS = [
+  [1.0, 0.83, 0.42],  // gold
+  [1.0, 0.71, 0.42],  // amber
+  [0.96, 0.56, 0.56], // coral
+  [0.85, 0.61, 0.91], // orchid
+  [0.62, 0.71, 1.0],  // periwinkle
+  [0.5, 0.83, 1.0],   // sky
+  [0.53, 0.9, 0.81],  // mint
+];
+
+function levelColor(index, count) {
+  const t = count > 1 ? Math.min(1, Math.max(0, index) / (count - 1)) : 0;
+  const pos = t * (LEVEL_COLOR_STOPS.length - 1);
+  const lo = Math.floor(pos);
+  const hi = Math.min(LEVEL_COLOR_STOPS.length - 1, lo + 1);
+  const f = pos - lo;
+  const a = LEVEL_COLOR_STOPS[lo];
+  const b = LEVEL_COLOR_STOPS[hi];
+  return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+}
+
+function rgbHex(rgb) {
+  return `#${rgb.map((c) => Math.round(Math.min(1, Math.max(0, c)) * 255).toString(16).padStart(2, '0')).join('')}`;
+}
+
 /**
- * A spiral galaxy: each topic (or level) owns an arm, easier words sit
- * near the core and harder ones at the rim.
+ * A spiral galaxy.
+ *
+ * Topic mode (the English dataset) is the Word Atlas layout verbatim:
+ * each topic owns an arm and the CEFR level drives the radius, so 19
+ * arms fill the circle and every arm runs from the core to the rim.
+ *
+ * Level mode (datasets without full topic tags) decouples the two:
+ * a fixed number of hash-assigned spiral arms fills the circle, while
+ * the level controls the radius band and the colour.  Using the level
+ * as the arm too (the first version) squeezed each level into one
+ * short arc, which is not a galaxy at all.
  */
 function layoutGalaxy(payload) {
   const w = payload.words;
   const n = w.ids.length;
   const armCount = Math.max(1, (payload.arms || []).length);
   const levelCount = Math.max(1, (payload.levels || []).length);
+  const isLevel = payload.arm_mode === 'level';
+  const spiralArms = isLevel ? Math.max(8, Math.min(14, Math.round(Math.sqrt(Math.max(1, n)) / 5))) : armCount;
   const positions = new Float32Array(n * 3);
   const colors = new Float32Array(n * 3);
   const seeds = new Float32Array(n);
-  const counts = new Array(armCount).fill(0);
+  const armOf = (id) => (isLevel ? hashSeed(id) % spiralArms : 0);
+  const counts = new Array(isLevel ? spiralArms : armCount).fill(0);
   for (let i = 0; i < n; i++) {
-    const arm = Number(w.arms[i]) || 0;
-    counts[Math.min(armCount - 1, Math.max(0, arm))]++;
+    const id = String(w.ids[i]);
+    const arm = isLevel ? armOf(id) : Math.min(armCount - 1, Math.max(0, Number(w.arms[i]) || 0));
+    counts[arm]++;
   }
-  const avg = n / armCount;
+  const avg = n / counts.length;
   for (let i = 0; i < n; i++) {
     const id = String(w.ids[i]);
     const r = rand(hashSeed(id));
     const gauss = () => (r() + r() + r() - 1.5) / 1.5;
-    const norm = levelCount > 1 ? Math.min(1, Math.max(0, Number(w.levels[i]) || 0) / (levelCount - 1)) : 0.5;
-    const radius = 0.1 + norm * 0.72 + r() * 0.16;
-    const arm = Math.min(armCount - 1, Math.max(0, Number(w.arms[i]) || 0));
-    const armAngle = (arm / armCount) * Math.PI * 2;
-    const spread = Math.sqrt(Math.max(0.6, (counts[arm] || 0) / avg));
-    const angle = armAngle + radius * 3.4 + gauss() * (0.05 + 0.03 / radius) * spread;
-    const thick = 0.05 * (1 - radius * 0.6) * spread;
+    const levelRaw = Math.min(levelCount - 1, Math.max(0, Number(w.levels[i]) || 0));
+    const norm = levelCount > 1 ? levelRaw / (levelCount - 1) : 0.5;
+    let arm;
+    let radius;
+    let angle;
+    let thick;
+    let rgb;
+    if (isLevel) {
+      // Thick, coloured level bands running from the easy core to the hard rim.
+      radius = 0.1 + 0.72 * Math.min(1, Math.max(0, norm + (r() - 0.5) * 0.14)) + r() * 0.05;
+      arm = armOf(id);
+      const armAngle = (arm / spiralArms) * Math.PI * 2;
+      const spread = Math.sqrt(Math.max(0.7, (counts[arm] || 0) / avg));
+      angle = armAngle + radius * 4.4 + gauss() * (0.2 + 0.08 * radius) * spread;
+      thick = 0.05 * (1 - radius * 0.55) * spread;
+      rgb = levelColor(levelRaw, levelCount);
+    } else {
+      radius = 0.1 + norm * 0.72 + r() * 0.16;
+      arm = Math.min(armCount - 1, Math.max(0, Number(w.arms[i]) || 0));
+      const armAngle = (arm / armCount) * Math.PI * 2;
+      const spread = Math.sqrt(Math.max(0.6, (counts[arm] || 0) / avg));
+      angle = armAngle + radius * 3.4 + gauss() * (0.05 + 0.03 / radius) * spread;
+      thick = 0.05 * (1 - radius * 0.6) * spread;
+      rgb = HEX_RGB(TOPIC_COLORS[arm % TOPIC_COLORS.length]);
+    }
     positions[i * 3] = Math.cos(angle) * radius;
     positions[i * 3 + 1] = gauss() * thick;
     positions[i * 3 + 2] = Math.sin(angle) * radius;
-    const [cr, cg, cb] = HEX_RGB(TOPIC_COLORS[arm % TOPIC_COLORS.length]);
-    colors[i * 3] = cr;
-    colors[i * 3 + 1] = cg;
-    colors[i * 3 + 2] = cb;
+    colors[i * 3] = rgb[0];
+    colors[i * 3 + 1] = rgb[1];
+    colors[i * 3 + 2] = rgb[2];
     seeds[i] = r();
   }
-  const mid = 0.62;
   const armCenters = [];
-  for (let t = 0; t < armCount; t++) {
-    const a = (t / armCount) * Math.PI * 2 + mid * 3.4;
-    armCenters.push([Math.cos(a) * mid, 0, Math.sin(a) * mid]);
+  if (!isLevel) {
+    const mid = 0.62;
+    for (let t = 0; t < armCount; t++) {
+      const a = (t / armCount) * Math.PI * 2 + mid * 3.4;
+      armCenters.push([Math.cos(a) * mid, 0, Math.sin(a) * mid]);
+    }
   }
   return {
     n,
@@ -620,6 +678,7 @@ function boot() {
   const hud = document.getElementById('igHud');
   const litEl = document.getElementById('igLit');
   const totalEl = document.getElementById('igTotal');
+  const levelsEl = document.getElementById('igLevels');
   const hint = document.getElementById('igHint');
   const controls = document.getElementById('igControls');
   const select = document.getElementById('insightGalaxy_language');
@@ -651,6 +710,10 @@ function boot() {
     if (controls) controls.hidden = true;
     if (hud) hud.hidden = true;
     if (labelsBox) labelsBox.innerHTML = '';
+    if (levelsEl) {
+      levelsEl.innerHTML = '';
+      levelsEl.hidden = true;
+    }
     if (emptyBox) {
       let key = 'No words to show.';
       if (reason === 'no_picwords') key = 'The picture vocabulary plugin is not installed, so there is no word data to draw.';
@@ -727,8 +790,30 @@ function boot() {
   }
 
   function setupLabels() {
+    if (labelsBox) labelsBox.innerHTML = '';
+    if (levelsEl) {
+      levelsEl.innerHTML = '';
+      levelsEl.hidden = true;
+    }
+    if (data.arm_mode === 'level') {
+      // Spiral arms have no names here; show a coloured level key instead.
+      if (!levelsEl) return;
+      const arms = data.arms || [];
+      arms.forEach((arm, index) => {
+        const li = document.createElement('li');
+        const dot = document.createElement('i');
+        dot.style.background = rgbHex(levelColor(index, arms.length));
+        dot.style.boxShadow = `0 0 7px ${rgbHex(levelColor(index, arms.length))}`;
+        const label = document.createElement('span');
+        label.textContent = arm.label;
+        li.appendChild(dot);
+        li.appendChild(label);
+        levelsEl.appendChild(li);
+      });
+      levelsEl.hidden = arms.length === 0;
+      return;
+    }
     if (!labelsBox) return;
-    labelsBox.innerHTML = '';
     data.arms.forEach((arm, index) => {
       const span = document.createElement('span');
       span.textContent = arm.label;
@@ -739,8 +824,10 @@ function boot() {
 
   function updateLabels() {
     if (!labelsBox || !engine || !layout) return;
+    const centers = layout.armCenters || [];
+    if (!centers.length) return;
     const kids = labelsBox.children;
-    layout.armCenters.forEach((c, t) => {
+    centers.forEach((c, t) => {
       const el = kids[t];
       if (!el) return;
       const p = engine.toScreen(c[0], c[1], c[2]);

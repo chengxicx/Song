@@ -1139,5 +1139,6 @@
   "— the Analyze grammar menu uses the full engine on this language.": "——语法分析菜单在该语言上使用完整引擎。",
   "— the grammar panel will fall back to the basic rules.": "——语法面板将回退到基础规则。",
   "…": "…",
-  "… this can take a few minutes.": "……这可能需要几分钟。"
+  "… this can take a few minutes.": "……这可能需要几分钟。",
+  "Levels": "等级"
 }

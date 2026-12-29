@@ -37,6 +37,7 @@
         <li><i class="lg-learning"></i>{{ t('Learning') }}</li>
         <li><i class="lg-mastered"></i>{{ t('Mastered') }}</li>
       </ul>
+      <ul id="igLevels" class="galaxy-levels" aria-label="{{ t('Levels') }}" hidden></ul>
     </div>
 
     <div id="igControls" class="galaxy-controls">
@@ -153,6 +154,13 @@
   #insightGalaxy .lg-dust { background: #8a90b0; opacity: 0.6; }
   #insightGalaxy .lg-learning { background: #f2c46d; box-shadow: 0 0 8px #f2c46d; }
   #insightGalaxy .lg-mastered { background: #fff6e6; box-shadow: 0 0 10px #fff; }
+  #insightGalaxy .galaxy-levels {
+    list-style: none; margin: 8px 0 0; padding: 0;
+    display: flex; flex-wrap: wrap; gap: 6px 12px;
+    font-size: 11.5px; color: rgba(243, 236, 223, 0.62);
+  }
+  #insightGalaxy .galaxy-levels li { display: flex; align-items: center; gap: 5px; }
+  #insightGalaxy .galaxy-levels i { width: 7px; height: 7px; border-radius: 50%; }
   #insightGalaxy .galaxy-controls { position: absolute; right: 14px; top: 14px; display: grid; gap: 6px; }
   #insightGalaxy .galaxy-controls .icon-btn {
     display: inline-flex; align-items: center; justify-content: center;
