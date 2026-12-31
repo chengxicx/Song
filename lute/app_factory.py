@@ -882,6 +882,8 @@ def _create_app(app_config, extra_config):
             # SeoulHi's versioned build: static assets only; the shell and
             # APIs stay behind the Song login like the other game plugins.
             or path.startswith("/seoulhi/a/")
+            # MoscowHi's versioned build follows the same public-static rule.
+            or path.startswith("/moscowhi/a/")
         ):
             mu_context.set_current_user(None)
             return
@@ -899,6 +901,7 @@ def _create_app(app_config, extra_config):
             path.startswith("/tokyohi/api/")
             or path.startswith("/tokyohi2/api/")
             or path.startswith("/seoulhi/api/")
+            or path.startswith("/moscowhi/api/")
         ):
             response = jsonify({"error": "login required"})
             response.status_code = 401

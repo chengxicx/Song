@@ -35,7 +35,8 @@ def test_game_menu_lists_the_games(english, client, monkeypatch):
         "menu_items",
         [
             MenuItem(parent="book", label="故事生成器", url="/storygen/", order=50),
-            MenuItem(parent="game", label="首尔日和", url="/seoulhi/", order=48),
+            MenuItem(parent="game", label="莫斯科hi", url="/moscowhi/", order=49),
+            MenuItem(parent="game", label="首尔hi", url="/seoulhi/", order=48),
             MenuItem(parent="game", label="东京日和", url="/tokyohi/", order=47),
             MenuItem(parent="game", label="看图背单词", url="/picwords/", order=45),
             MenuItem(parent="game", label="低语镇", url="/murmurtown/", order=44),
@@ -55,6 +56,7 @@ def test_game_menu_lists_the_games(english, client, monkeypatch):
         "/picwords/",
         "/tokyohi/",
         "/seoulhi/",
+        "/moscowhi/",
     ]
     assert "/storygen/" not in game
 
