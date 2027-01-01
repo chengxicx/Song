@@ -362,9 +362,10 @@ $(document).on('touchend', function (e) {
  * is ready the moment the timer fires.  Touch taps and programmatic opens
  * (_quick_show_popup) skip the wait.
  */
-const _TERM_POPUP_HOVER_INTENT_MS = 180;
+const _TERM_POPUP_HOVER_INTENT_MS = 250;
 let _term_hover_intent_timer = null;
 let _term_hover_intent_el = null;
+let _term_hover_intent_fire = null;
 let _term_hover_intent_down = false;
 
 function _cancel_term_hover_intent() {
@@ -373,6 +374,22 @@ function _cancel_term_hover_intent() {
   }
   _term_hover_intent_timer = null;
   _term_hover_intent_el = null;
+  _term_hover_intent_fire = null;
+}
+
+function _arm_term_hover_intent(node, fire) {
+  if (_term_hover_intent_timer !== null) {
+    clearTimeout(_term_hover_intent_timer);
+  }
+  _term_hover_intent_el = node;
+  _term_hover_intent_fire = fire;
+  _term_hover_intent_timer = setTimeout(function () {
+    _term_hover_intent_timer = null;
+    _term_hover_intent_el = null;
+    const fn = _term_hover_intent_fire;
+    _term_hover_intent_fire = null;
+    if (fn) fn();
+  }, _TERM_POPUP_HOVER_INTENT_MS);
 }
 
 function _term_hover_intent_wanted(node) {
@@ -406,11 +423,7 @@ let tooltip_textitem_hover_content = function (el, setContent) {
     _termpopup_get(elid, el, setContent);
     return;
   }
-  _term_hover_intent_el = node;
-  _term_hover_intent_timer = setTimeout(function () {
-    _term_hover_intent_timer = null;
-    if (_term_hover_intent_el !== node) return;
-    _term_hover_intent_el = null;
+  _arm_term_hover_intent(el[0], function () {
     if (!_term_hover_intent_wanted(node)) return;
     _termpopup_get(elid, el, function (html) {
       // The response may arrive after the pointer has left the word.
@@ -418,9 +431,20 @@ let tooltip_textitem_hover_content = function (el, setContent) {
       // now somewhere else.
       if (_term_hover_intent_wanted(node)) setContent(html);
     });
-  }, _TERM_POPUP_HOVER_INTENT_MS);
+  });
 };
 
+// Any pointer movement over the word postpones the popup: only a real
+// pause (no mousemove for the hover-intent interval) opens the card.
+// Without this, slowly crossing a wide status word took longer than the
+// timer and still popped the card mid-sweep.
+$(document).on('mousemove', '.word', function () {
+  if (_term_hover_intent_timer !== null &&
+      _term_hover_intent_el === this &&
+      _term_hover_intent_fire) {
+    _arm_term_hover_intent(this, _term_hover_intent_fire);
+  }
+});
 $(document).on('mouseout', '.word', function (e) {
   const to = e.relatedTarget;
   if (to && this.contains && this.contains(to)) return;
