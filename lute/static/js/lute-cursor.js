@@ -131,8 +131,67 @@ let word_clicked = function(el, e) {
 let selection_start_el = null;
 let selection_start_shift_held = false;
 
+/* Multiword drag-selection is marked with the .newmultiterm class, and
+   themes put padding and a border-radius on status spans (Default's
+   "span.status1 { padding: 1px 3px; border-radius: 3px }").  The class's
+   per-span background therefore follows each themed word's padded box:
+   a status word paints a taller/wider rounded block than a plain word,
+   so a highlight sweeping left to right changes height at every word
+   boundary and the start word is a visibly bigger box than the rest.
+   When CSS Custom Highlight is available, put the marker on the glyph
+   runs instead (see the ::highlight rule in styles.css): one uniform
+   box per rendered line no matter what padding the theme gives a span. */
+const LUTE_MULTITERM_HIGHLIGHT = 'lute-multiterm';
+
+function _multiterm_highlight_supported() {
+  return !!(window.CSS && CSS.highlights && typeof Highlight === 'function');
+}
+
+if (_multiterm_highlight_supported() && document.documentElement)
+  document.documentElement.classList.add('lute-highlight-api');
+
+function _clear_multiterm_highlight() {
+  if (_multiterm_highlight_supported())
+    CSS.highlights.delete(LUTE_MULTITERM_HIGHLIGHT);
+}
+
+function _set_multiterm_highlight(selected) {
+  if (!_multiterm_highlight_supported())
+    return;
+  // PDF word spans are transparent hit boxes over a canvas: there is no
+  // painted text for a highlight to cover, so keep the class background
+  // there (styles.css re-enables it for .pdf-text-container).
+  if ($(selected).closest('.pdf-text-container').length) {
+    CSS.highlights.delete(LUTE_MULTITERM_HIGHLIGHT);
+    return;
+  }
+  const ranges = [];
+  $(selected).each(function () {
+    const walker = document.createTreeWalker(this, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (node) {
+        const parent = node.parentNode;
+        if (!parent || parent.nodeName === 'RT' || parent.nodeName === 'RP')
+          return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    let node;
+    while ((node = walker.nextNode())) {
+      if (!node.data) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      ranges.push(range);
+    }
+  });
+  if (ranges.length)
+    CSS.highlights.set(LUTE_MULTITERM_HIGHLIGHT, new Highlight(...ranges));
+  else
+    CSS.highlights.delete(LUTE_MULTITERM_HIGHLIGHT);
+}
+
 let clear_newmultiterm_elements = function() {
   $('.newmultiterm').removeClass('newmultiterm');
+  _clear_multiterm_highlight();
   selection_start_el = null;
   selection_start_shift_held = false;
 }
@@ -164,6 +223,7 @@ function select_started(el, e) {
   _hide_element_message_tooltips();
   clear_newmultiterm_elements();
   el.addClass('newmultiterm');
+  _set_multiterm_highlight(el);
   selection_start_el = el;
   selection_start_shift_held = e.shiftKey;
   save_curr_data_order(el);
@@ -206,9 +266,18 @@ function handle_select_over(e) {
 function select_over(el, e) {
   if (selection_start_el == null)
     return;  // Not selecting
+  // Once the pointer leaves the anchor word for another one this is a
+  // drag-selection, not a press: drop the tap-pressed outline it got on
+  // mousedown.  Left in place it drew an extra ring around the leftmost
+  // word (making that box a little larger than the rest), and the hover
+  // popup cleared it asynchronously mid-drag, which read as the box
+  // flickering.
+  if (selection_start_el[0] !== el[0])
+    _tap_release(selection_start_el);
   $('.newmultiterm').removeClass('newmultiterm');
   const selected = get_selected_in_range(selection_start_el, el);
   selected.addClass('newmultiterm');
+  _set_multiterm_highlight(selected);
 }
 
 function handle_select_ended(e) {
@@ -262,6 +331,18 @@ let _last_press_y = null;
 $(document).on('mousedown', function(e) {
   _last_press_x = e.clientX;
   _last_press_y = e.clientY;
+});
+
+// A press that turns into a drag is not a tap.  Drop the pressed outline
+// once the pointer travels past the tap slop, so dragging within a single
+// long word (where no new .word is entered and select_over never runs)
+// does not keep the anchor word boxed larger either.
+$(document).on('mousemove', function(e) {
+  if (_last_press_x === null)
+    return;
+  if (Math.abs(e.clientX - _last_press_x) > TAP_DRAG_SLOP ||
+      Math.abs(e.clientY - _last_press_y) > TAP_DRAG_SLOP)
+    $('span.tap-pressed').removeClass('tap-pressed');
 });
 
 /** True if the click ended a drag rather than being a tap. */

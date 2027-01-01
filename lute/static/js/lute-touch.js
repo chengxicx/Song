@@ -694,6 +694,8 @@ let _first_selected_element = function() {
 /** Update cursor, clear prior cursors. */
 let _update_screen_cursor = function(target) {
   $('span.newmultiterm, span.kwordmarked, span.wordhover').removeClass('newmultiterm kwordmarked wordhover');
+  if (typeof _clear_multiterm_highlight === 'function')
+    _clear_multiterm_highlight();
   remove_status_highlights();
   target.addClass('kwordmarked');
   save_curr_data_order(target);

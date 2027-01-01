@@ -2475,6 +2475,33 @@ img
     color: #1c1b1f !important;
 }
 
+/* When the CSS Custom Highlight API is available, lute-cursor.js paints
+   the drag-selection as a ::highlight over the selected glyph runs and
+   turns off the per-span .newmultiterm background above.  The span
+   background follows the theme's status-chip box (Default themes pad
+   span.status1-5 by 1px 3px with a border-radius), so a highlighted
+   status word is a little taller/wider and rounder than a plain word:
+   dragging left to right made the highlight change height at each word
+   and left the start word box slightly larger.  A text highlight has one
+   uniform height for every word regardless of span padding.  PDF word
+   spans keep the class background because they are transparent hit
+   boxes over a canvas, not painted text. */
+html.lute-highlight-api .newmultiterm
+{
+    background: transparent !important;
+}
+
+html.lute-highlight-api .pdf-text-container .newmultiterm
+{
+    background: yellow !important;
+}
+
+::highlight(lute-multiterm)
+{
+    background-color: yellow;
+    color: #1c1b1f;
+}
+
 div#thetext span.textitem.newmultiterm rt,
 div#thetext.manga-text-container span.textitem.newmultiterm rt
 {
