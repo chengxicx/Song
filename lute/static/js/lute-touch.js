@@ -466,7 +466,13 @@ function _quick_show_popup(el) {
   // word in the player.
   const container = el.closest(_term_popup_containers);
   const scope = container.length ? container : $('#thetext');
-  scope.tooltip("open", { target: el[0], type: "open" });
+  // Programmatic tap popup: skip the desktop hover-intent delay.
+  window._luteTermPopupImmediate = true;
+  try {
+    scope.tooltip("open", { target: el[0], type: "open" });
+  } finally {
+    window._luteTermPopupImmediate = false;
+  }
 }
 
 // Double tap in Quick Set Status Mode: cycle a single word's status

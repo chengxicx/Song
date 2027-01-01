@@ -78,9 +78,72 @@ $(document).on('touchstart', '.word', function (e) {
  * would hide the fragment under the pointer behind what looks like an
  * ordinary one-line word, so a lone element rect is checked against the
  * line boxes of the element's own text before it is trusted.
- * Words that do not wrap have a single fragment, so for them this is
- * exactly the element box and nothing changes.
+ *
+ * Measure the glyph runs (the element's text nodes), not the element's
+ * padding box, two reasons:
+ *  - Status 1-5 words carry a colored chip with `padding: 1px 3px` and
+ *    `border-radius` from the theme.  Anchoring the card to that box made
+ *    the card's left edge stick out 3px and its top sit 2px lower than on
+ *    a plain word, so sweeping the pointer across a line visibly shifted
+ *    the card at every status word.
+ *  - A word with furigana wraps its base glyphs in <ruby> with an <rt>
+ *    child.  The range over the whole span includes the tiny <rt> box
+ *    floating above the line, which made the card jump up by the height
+ *    of the annotation when the pointer happened to be over the kana.
+ *    Skip <rt>/<rp> and dedupe the identical base rects ruby produces.
+ * Falls back to the element's own rects when there is no measurable text
+ * (PDF hit boxes, empty tokens).
  */
+function _term_popup_text_rects(el) {
+  const doc = el.ownerDocument;
+  if (!doc || !doc.createRange || !doc.createTreeWalker) return [];
+  const rects = [];
+  let walker;
+  try {
+    walker = doc.createTreeWalker(el, 4 /* NodeFilter.SHOW_TEXT */, {
+      acceptNode: function (node) {
+        const parent = node.parentNode;
+        const name = parent && parent.nodeName ? parent.nodeName.toUpperCase() : '';
+        if (name === 'RT' || name === 'RP') return 2; /* FILTER_REJECT */
+        if (!node.nodeValue) return 3; /* FILTER_SKIP */
+        return 1; /* FILTER_ACCEPT */
+      }
+    });
+  } catch (e) {
+    return [];
+  }
+  const range = doc.createRange();
+  let node;
+  while ((node = walker.nextNode())) {
+    try {
+      range.selectNodeContents(node);
+      const rs = range.getClientRects();
+      for (let i = 0; i < rs.length; i++) {
+        const r = rs[i];
+        if (!r.width && !r.height) continue;
+        let dup = false;
+        for (let j = 0; j < rects.length; j++) {
+          const o = rects[j];
+          if (Math.abs(o.left - r.left) < 0.5 &&
+              Math.abs(o.top - r.top) < 0.5 &&
+              Math.abs(o.width - r.width) < 0.5 &&
+              Math.abs(o.height - r.height) < 0.5) {
+            dup = true;
+            break;
+          }
+        }
+        if (!dup) rects.push(r);
+      }
+    } catch (e) {
+      // Ignore an unmeasurable node; other text nodes may still work.
+    }
+  }
+  rects.sort(function (a, b) {
+    return a.top - b.top || a.left - b.left;
+  });
+  return rects;
+}
+
 function _term_popup_rects(el) {
   if (!el) return [];
   const usable = function (rects) {
@@ -88,22 +151,10 @@ function _term_popup_rects(el) {
       return r.width || r.height;
     });
   };
+  const text = _term_popup_text_rects(el);
+  if (text.length) return text;
   const own = el.getClientRects ? usable(el.getClientRects()) : [];
-  if (own.length > 1) return own;
-
-  let text = [];
-  const doc = el.ownerDocument;
-  if (doc && doc.createRange) {
-    try {
-      const range = doc.createRange();
-      range.selectNodeContents(el);
-      text = usable(range.getClientRects());
-    } catch (e) {
-      text = [];
-    }
-  }
-  if (text.length > 1) return text;
-  return own.length ? own : text;
+  return own;
 }
 
 /** The fragment closest to a viewport point (0 distance when inside it). */
@@ -247,6 +298,7 @@ const _term_popup_containers =
  * so nothing else will ever close the card it left behind.
  */
 function _close_term_popups() {
+  _cancel_term_hover_intent();
   $(_term_popup_containers).each(function () {
     const widget = $(this).data('ui-tooltip');
     if (!widget || !widget.tooltips) return;
@@ -299,7 +351,40 @@ $(document).on('touchend', function (e) {
  * container; the response is stored and handed to the tooltip via its
  * setContent callback.  Hovering the same word again is served instantly
  * from the cache with no network request.
+ *
+ * Desktop hover waits a brief moment (hover intent) before opening the
+ * card.  Moving the pointer left/right across a line crosses several
+ * one-character words in a few hundred milliseconds; opening and closing
+ * the card for each of them made the whole popup flash and jump around
+ * under the pointer.  Waiting until the pointer rests on a word keeps the
+ * card stable while sweeping and still opens promptly when the reader
+ * stops.  The prefetch on mouseenter already runs, so a cached response
+ * is ready the moment the timer fires.  Touch taps and programmatic opens
+ * (_quick_show_popup) skip the wait.
  */
+const _TERM_POPUP_HOVER_INTENT_MS = 180;
+let _term_hover_intent_timer = null;
+let _term_hover_intent_el = null;
+let _term_hover_intent_down = false;
+
+function _cancel_term_hover_intent() {
+  if (_term_hover_intent_timer !== null) {
+    clearTimeout(_term_hover_intent_timer);
+  }
+  _term_hover_intent_timer = null;
+  _term_hover_intent_el = null;
+}
+
+function _term_hover_intent_wanted(node) {
+  if (!node || !node.isConnected) return false;
+  if (document.activeElement === node) return true;
+  try {
+    return !!(node.matches && node.matches(':hover'));
+  } catch (e) {
+    return false;
+  }
+}
+
 let tooltip_textitem_hover_content = function (el, setContent) {
   const elid = parseInt(el.data('wid'), 10);
   if (isNaN(elid)) {
@@ -307,8 +392,51 @@ let tooltip_textitem_hover_content = function (el, setContent) {
     setContent('');
     return;
   }
-  _termpopup_get(elid, el, setContent);
-}
+  const node = el[0];
+  const immediate = window._luteTermPopupImmediate === true ||
+    (typeof _isUserUsingMobile === 'function' && _isUserUsingMobile());
+  _cancel_term_hover_intent();
+  if (immediate || _term_hover_intent_down) {
+    // Programmatic open, touch, or a drag-selection in progress.
+    if (immediate) _termpopup_get(elid, el, setContent);
+    return;
+  }
+  // Keyboard focus with no pointer over the word: no hover to wait out.
+  if (document.activeElement === node && !_term_hover_intent_wanted(node)) {
+    _termpopup_get(elid, el, setContent);
+    return;
+  }
+  _term_hover_intent_el = node;
+  _term_hover_intent_timer = setTimeout(function () {
+    _term_hover_intent_timer = null;
+    if (_term_hover_intent_el !== node) return;
+    _term_hover_intent_el = null;
+    if (!_term_hover_intent_wanted(node)) return;
+    _termpopup_get(elid, el, function (html) {
+      // The response may arrive after the pointer has left the word.
+      // Cache it, but do not pop a card open under a pointer that is
+      // now somewhere else.
+      if (_term_hover_intent_wanted(node)) setContent(html);
+    });
+  }, _TERM_POPUP_HOVER_INTENT_MS);
+};
+
+$(document).on('mouseout', '.word', function (e) {
+  const to = e.relatedTarget;
+  if (to && this.contains && this.contains(to)) return;
+  if (_term_hover_intent_el === this) _cancel_term_hover_intent();
+});
+$(document).on('mousedown', function () {
+  _term_hover_intent_down = true;
+  _cancel_term_hover_intent();
+});
+$(document).on('mouseup', function () {
+  _term_hover_intent_down = false;
+});
+$(window).on('blur', function () {
+  _term_hover_intent_down = false;
+  _cancel_term_hover_intent();
+});
 
 // Cached term-popup HTML, keyed by word id.
 const _termpopup_cache = {};
