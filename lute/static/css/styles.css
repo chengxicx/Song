@@ -1857,21 +1857,23 @@ div#thetext > p.empty-paragraph > span.textitem {
     z-index: 6;
     pointer-events: none;
     opacity: 0;
-    transform: translateY(8px);
-    transition: opacity 0.22s ease, transform 0.22s ease;
+    /* Fade only.  A hidden-state translateY() moves the box past the
+       bottom of the page, which adds 8px of scrollable overflow and
+       makes a classic scrollbar appear/disappear as the last-screen
+       hover toggles it — shrinking the reading pane and re-fitting the
+       page image on every pointer move. */
+    transition: opacity 0.22s ease;
 }
 
 #thetext.last-screen:hover ~ #reading-end-controls,
 #reading-end-controls:hover,
 #reading-end-controls:focus-within {
     opacity: 1;
-    transform: none;
 }
 
 @media (hover: none) {
     #reading-end-controls {
         opacity: 0.8;
-        transform: none;
     }
 }
 
